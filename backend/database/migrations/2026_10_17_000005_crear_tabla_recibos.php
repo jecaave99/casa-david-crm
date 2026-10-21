@@ -13,6 +13,8 @@ return new class extends Migration
             $table->foreignId('donacion_id')->unique()->constrained('donaciones')->cascadeOnDelete();
             $table->string('numero')->unique();
             $table->date('fecha_emision');
+            $table->enum('tipo', ['fiscal', 'comprobante'])->default('comprobante');
+            $table->string('monto_en_letras');
             $table->string('ruta_pdf')->nullable();
             $table->timestamps();
         });
