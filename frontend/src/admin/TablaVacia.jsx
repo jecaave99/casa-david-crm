@@ -1,10 +1,28 @@
+import { useState } from "react"
+
 export default function TablaVacia({
   titulo,
   columnas,
   mensajeVacio,
   textoAgregar,
   permiteDescargar,
+  filas = [],
+  filtros = null,
+  onAgregar ,
 }) {
+  <button type="button" className="boton" onClick={onAgregar}>
+  {textoAgregar}
+</button>
+  
+const [busqueda, setBusqueda] = useState('')
+
+const textoBuscado = busqueda.trim().toLowerCase()
+
+const filasFiltradas = filas.filter((fila) =>
+  fila.celdas.some((celda) =>
+    String(celda).toLowerCase().includes(textoBuscado)
+  )
+)
   return (
     <section>
       <div className="encabezado">
@@ -23,8 +41,8 @@ export default function TablaVacia({
         </div>
       </div>
 
-      <input type="search" className="buscador" placeholder="Buscar..." />
-
+      <input type="search" className="buscador" placeholder="Buscar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+      {filtros}
       <table>
         <thead>
           <tr>
@@ -34,11 +52,21 @@ export default function TablaVacia({
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td colSpan={columnas.length} className="vacio">
-              {mensajeVacio}
-            </td>
-          </tr>
+          {filasFiltradas.length === 0 ? (
+            <tr>
+              <td colSpan={columnas.length} className="vacio">
+                {filasFiltradas.length === 0 ? mensajeVacio : 'No se encontraron resultados.'}
+              </td>
+            </tr>
+          ) : (
+            filasFiltradas.map((fila) => (
+              <tr key={fila.id}>
+                {fila.celdas.map((celda, i) => (
+                  <td key={i}>{celda}</td>
+                ))}
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </section>

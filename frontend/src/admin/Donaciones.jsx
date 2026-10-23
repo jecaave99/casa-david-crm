@@ -1,13 +1,72 @@
+import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
+import Modal from './Modal.jsx'
+import FormularioDonacion from './FormularioDonacion.jsx'
+import { obtenerDonaciones, crearDonacion } from './services/donacionesService.js'
+import { obtenerDonantes } from './services/donantesService.js'
 
 export default function Donaciones() {
+  const [donaciones, setDonaciones] = useState([])
+  const [donantes, setDonantes] = useState([])
+  const [estado, setEstado] = useState('Todos')
+  const [mostrarForm, setMostrarForm] = useState(false)
+
+  useEffect(() => {
+    const cargar = async () => {
+      const [dataDonaciones, dataDonantes] = await Promise.all([
+        obtenerDonaciones(),
+        obtenerDonantes(),
+      ])
+      setDonaciones(dataDonaciones)
+      setDonantes(dataDonantes)
+    }
+    cargar()
+  }, [])
+
+  async function guardar(datos) {
+    const nueva = await crearDonacion(datos)
+    setDonaciones((anteriores) => [...anteriores, nueva])
+    setMostrarForm(false)
+  }
+
+  const donacionesFiltradas = donaciones.filter(
+    (d) => estado === 'Todos' || d.estado === estado
+  )
+
+  const filas = donacionesFiltradas.map((d) => ({
+    id: d.id,
+    celdas: [d.donante, d.monto, d.moneda, d.frecuencia, d.metodo, d.estado, d.fecha, '—'],
+  }))
+
   return (
-    <TablaVacia
-      titulo="Donaciones"
-      columnas={['Donante', 'Monto', 'Moneda', 'Frecuencia', 'Método', 'Estado', 'Fecha', 'Acciones']}
-      mensajeVacio="Aún no hay donaciones registradas."
-      textoAgregar="Agregar donación"
-      permiteDescargar
-    />
+    <>
+      <TablaVacia
+        titulo="Donaciones"
+        columnas={['Donante', 'Monto', 'Moneda', 'Frecuencia', 'Método', 'Estado', 'Fecha', 'Acciones']}
+        mensajeVacio="Aún no hay donaciones registradas."
+        textoAgregar="Agregar donación"
+        permiteDescargar
+        filas={filas}
+        onAgregar={() => setMostrarForm(true)}
+        filtros={
+          <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+            <option value="Todos">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Confirmada">Confirmada</option>
+            <option value="Rechazada">Rechazada</option>
+          </select>
+        }
+      />
+
+      {mostrarForm && (
+        <Modal titulo="Agregar donación" onCerrar={() => setMostrarForm(false)}>
+          <FormularioDonacion
+            donantes={donantes}
+            onGuardar={guardar}
+            onCancelar={() => setMostrarForm(false)}
+          />
+        </Modal>
+      )}
+    </>
   )
 }

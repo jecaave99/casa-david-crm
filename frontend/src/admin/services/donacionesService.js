@@ -1,0 +1,23 @@
+import { donacionesMock } from '../data/donacionesMock.js'
+
+let donaciones = [...donacionesMock]
+
+export async function obtenerDonaciones() {
+  return [...donaciones]
+}
+
+export async function crearDonacion(datos) {
+  // MAÑANA: fetch('/api/donaciones', { method: 'POST', body: JSON.stringify(datos) })
+  const nueva = { ...datos, id: Date.now() }
+  donaciones = [...donaciones, nueva]
+  return nueva
+}
+
+
+//import { donacionesMock } from '../data/donacionesMock.js'
+
+//export async function obtenerDonaciones() {
+  // HOY: devuelve datos falsos
+  // MAÑANA: aquí irá fetch('/api/donaciones') y nada más cambia
+  //return donacionesMock
+//}
