@@ -1,17 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700;1,800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-marca: #3e8dba;
+  --color-marca-oscuro: #2f7099;
+  --color-logo: #018fbd;
+  --color-menta: #78dca6;
+  --color-menta-oscuro: #5fc58f;
+  --color-fondo: #ecedee;
+  --color-tinta: #1f3a4a;
+  --font-marca: "Jost", sans-serif;
+}
+
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #fff; }
-h1 { font-size: 1.6rem; margin: 0 0 8px; }
 
-.landing { max-width: 520px; margin: 0 auto; padding: 24px 16px; }
-.idiomas { display: flex; justify-content: flex-end; gap: 6px; }
-.idiomas button { padding: 4px 10px; border: 1px solid #999; background: #fff; cursor: pointer; }
-.idiomas .activo { background: #222; color: #fff; }
-.pasos { color: #666; }
 .campo { display: block; margin-bottom: 12px; }
 .campo span { display: block; margin-bottom: 4px; font-size: 0.9rem; }
 .campo input, .campo select { width: 100%; padding: 8px; border: 1px solid #999; }
 .opcion { display: block; margin-bottom: 10px; }
-.recuadro { border: 1px dashed #999; padding: 16px; color: #666; margin: 12px 0; }
 .botones { display: flex; gap: 8px; margin-top: 16px; }
 .boton { padding: 8px 16px; border: 1px solid #222; background: #222; color: #fff; cursor: pointer; }
 .boton-secundario { padding: 8px 16px; border: 1px solid #222; background: #fff; color: #222; cursor: pointer; }
@@ -22,6 +29,8 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
 .menu a { padding: 8px; color: #222; text-decoration: none; }
 .menu a.active { background: #eee; font-weight: bold; }
 .contenido { flex: 1; padding: 24px; }
+.contenido h1 { font-size: 1.6rem; font-weight: bold; margin: 0 0 8px; }
+.contenido h2 { font-size: 1.2rem; font-weight: bold; margin: 0 0 8px; }
 .encabezado { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .acciones { display: flex; gap: 8px; }
 .buscador { width: 100%; max-width: 320px; padding: 8px; border: 1px solid #999; margin-bottom: 12px; }
