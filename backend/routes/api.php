@@ -35,3 +35,10 @@ Route::prefix('admin')->group(function () {
     Route::apiResource('donaciones', \App\Http\Controllers\Api\DonacionController::class)
         ->parameters(['donaciones' => 'donacion']);
 });
+
+// Usuarios administradores del panel.
+// TODO: cuando esté el login, envolver con ->middleware('auth:sanctum') y restringir a rol admin.
+Route::prefix('admin')->group(function () {
+    Route::apiResource('usuarios', \App\Http\Controllers\Api\UsuarioController::class)
+        ->parameters(['usuarios' => 'usuario']);
+});
