@@ -21,3 +21,10 @@ Route::get('/metodos-pago', function () {
 Route::prefix('admin')->group(function () {
     Route::apiResource('donantes', \App\Http\Controllers\Api\DonanteController::class);
 });
+
+// Métodos de pago del panel (la ruta pública /metodos-pago sigue igual, solo lista los activos).
+// TODO: cuando esté el login, envolver con ->middleware('auth:sanctum').
+Route::prefix('admin')->group(function () {
+    Route::apiResource('metodos-pago', \App\Http\Controllers\Api\MetodoPagoController::class)
+        ->parameters(['metodos-pago' => 'metodo_pago']);
+});
