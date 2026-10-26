@@ -15,3 +15,9 @@ Route::get('/metodos-pago', function () {
         ->where('activo', true)
         ->get(['id', 'nombre', 'tipo', 'moneda', 'banco', 'numero_cuenta', 'tipo_cuenta', 'titular', 'instrucciones', 'url_pago']);
 });
+
+// Rutas del panel de administración.
+// TODO: cuando esté el login, envolver este grupo con ->middleware('auth:sanctum').
+Route::prefix('admin')->group(function () {
+    Route::apiResource('donantes', \App\Http\Controllers\Api\DonanteController::class);
+});
