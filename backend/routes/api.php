@@ -28,3 +28,10 @@ Route::prefix('admin')->group(function () {
     Route::apiResource('metodos-pago', \App\Http\Controllers\Api\MetodoPagoController::class)
         ->parameters(['metodos-pago' => 'metodo_pago']);
 });
+
+// Donaciones del panel.
+// TODO: cuando esté el login, envolver con ->middleware('auth:sanctum').
+Route::prefix('admin')->group(function () {
+    Route::apiResource('donaciones', \App\Http\Controllers\Api\DonacionController::class)
+        ->parameters(['donaciones' => 'donacion']);
+});
