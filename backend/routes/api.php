@@ -42,3 +42,6 @@ Route::prefix('admin')->group(function () {
     Route::apiResource('usuarios', \App\Http\Controllers\Api\UsuarioController::class)
         ->parameters(['usuarios' => 'usuario']);
 });
+Route::prefix('admin')->group(function () {
+    Route::get('exportar/donaciones', [\App\Http\Controllers\Api\ExportController::class, 'donaciones']);
+});
