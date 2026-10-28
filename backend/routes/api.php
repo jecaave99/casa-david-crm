@@ -44,4 +44,5 @@ Route::prefix('admin')->group(function () {
 });
 Route::prefix('admin')->group(function () {
     Route::get('exportar/donaciones', [\App\Http\Controllers\Api\ExportController::class, 'donaciones']);
+    Route::get('exportar/donantes', [\App\Http\Controllers\Api\ExportController::class, 'donantes']);
 });
