@@ -10,10 +10,6 @@ export default function TablaVacia({
   filtros = null,
   onAgregar ,
 }) {
-  <button type="button" className="boton" onClick={onAgregar}>
-  {textoAgregar}
-</button>
-  
 const [busqueda, setBusqueda] = useState('')
 
 const textoBuscado = busqueda.trim().toLowerCase()
@@ -34,41 +30,45 @@ const filasFiltradas = filas.filter((fila) =>
             </button>
           )}
           {textoAgregar && (
-            <button type="button" className="boton">
-              {textoAgregar}
+            <button type="button" className="boton" onClick={onAgregar}>
+              + {textoAgregar}
             </button>
           )}
         </div>
       </div>
 
-      <input type="search" className="buscador" placeholder="Buscar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-      {filtros}
-      <table>
-        <thead>
-          <tr>
-            {columnas.map((columna) => (
-              <th key={columna}>{columna}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {filasFiltradas.length === 0 ? (
+      <div className="barra">
+        <input type="search" className="buscador" placeholder="Buscar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+        {filtros}
+      </div>
+      <div className="tabla-contenedor">
+        <table>
+          <thead>
             <tr>
-              <td colSpan={columnas.length} className="vacio">
-                {filasFiltradas.length === 0 ? mensajeVacio : 'No se encontraron resultados.'}
-              </td>
+              {columnas.map((columna) => (
+                <th key={columna}>{columna}</th>
+              ))}
             </tr>
-          ) : (
-            filasFiltradas.map((fila) => (
-              <tr key={fila.id}>
-                {fila.celdas.map((celda, i) => (
-                  <td key={i}>{celda}</td>
-                ))}
+          </thead>
+          <tbody>
+            {filasFiltradas.length === 0 ? (
+              <tr>
+                <td colSpan={columnas.length} className="vacio">
+                  {filas.length === 0 ? mensajeVacio : 'No se encontraron resultados.'}
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              filasFiltradas.map((fila) => (
+                <tr key={fila.id}>
+                  {fila.celdas.map((celda, i) => (
+                    <td key={i}>{celda}</td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }
