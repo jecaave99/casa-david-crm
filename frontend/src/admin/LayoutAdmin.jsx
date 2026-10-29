@@ -13,7 +13,8 @@ export default function LayoutAdmin() {
   return (
     <div className="admin">
       <aside className="menu">
-        <h2>Casa David</h2>
+        <img src="/logo.jpg" alt="Casa David Honduras" className="menu-logo" />
+        <h2>Panel de administración</h2>
         <nav>
           {secciones.map((seccion) => (
             <NavLink key={seccion.ruta} to={seccion.ruta} end={seccion.exacta}>
@@ -21,6 +22,9 @@ export default function LayoutAdmin() {
             </NavLink>
           ))}
         </nav>
+        <div className="menu-pie">
+          <NavLink to="/admin/login">Cerrar sesión</NavLink>
+        </div>
       </aside>
       <main className="contenido">
         <Outlet />

@@ -10,6 +10,9 @@ export default function TablaVacia({
   filtros = null,
   onAgregar ,
 }) {
+  <button type="button" className="boton" onClick={onAgregar}>
+  {textoAgregar}
+</button>
   
 const [busqueda, setBusqueda] = useState('')
 
@@ -31,7 +34,7 @@ const filasFiltradas = filas.filter((fila) =>
             </button>
           )}
           {textoAgregar && (
-            <button type="button" className="boton" onClick={onAgregar}>
+            <button type="button" className="boton">
               {textoAgregar}
             </button>
           )}
@@ -52,7 +55,7 @@ const filasFiltradas = filas.filter((fila) =>
           {filasFiltradas.length === 0 ? (
             <tr>
               <td colSpan={columnas.length} className="vacio">
-                {filas.length === 0 ? mensajeVacio : 'No se encontraron resultados.'}
+                {filasFiltradas.length === 0 ? mensajeVacio : 'No se encontraron resultados.'}
               </td>
             </tr>
           ) : (
