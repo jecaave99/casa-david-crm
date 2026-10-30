@@ -46,10 +46,6 @@ class UsuarioController extends Controller
             'email' => $datos['email'],
             'password' => Hash::make($datos['password']),
             'rol' => $datos['rol'],
-            // Usar los UTMs de la sesión (se capturaron en el middleware)
-            'utm_source'   => session('utm_source'),
-            'utm_medium'   => session('utm_medium'),
-            'utm_campaign' => session('utm_campaign'),
         ])->save();
 
         return response()->json($this->publico($usuario), 201);
