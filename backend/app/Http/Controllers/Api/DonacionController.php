@@ -59,24 +59,11 @@ class DonacionController extends Controller
     // POST /api/admin/donaciones  (registro manual; queda en estado pendiente)
     public function store(Request $request): JsonResponse
     {
-        $datos = $request->validate([
-            'utm_source' => 'nullable|string',
-            'utm_medium' => 'nullable|string',
-            'utm_campaign' => 'nullable|string',
-            'utm_term' => 'nullable|string',
-            'utm_content' => 'nullable|string',]);
+        $datos = $request->validate($this->reglas());
 
-        $donacion = Donacion::create([
-            'monto' => $request->monto,
-            'donante_id' => $request->donante_id,
-            'utm_source'   => $request->input('utm_source'),
-            'utm_medium'   => $request->input('utm_medium'),
-            'utm_campaign' => $request->input('utm_campaign'),
-            'utm_term'     => $request->input('utm_term'),
-            'utm_content'  => $request->input('utm_content'),
-        ]);
+        $donacion = Donacion::create($datos);
 
-        return response()->json(['message' => 'Donación registrada exitosamente', 'data' => $donacion], 201);
+        return response()->json($this->conRelaciones($donacion->refresh()), 201);
     }
 
     // GET /api/admin/donaciones/{id}

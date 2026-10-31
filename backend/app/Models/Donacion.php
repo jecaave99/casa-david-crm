@@ -2,13 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Donacion extends Model
 {
-    
     protected $table = 'donaciones';
 
     protected $fillable = [
@@ -25,12 +23,6 @@ class Donacion extends Model
         'utm_campaign',
         'confirmada_por',
         'confirmada_en',
-        // Añadi las columnas UTM
-        'utm_source', 
-        'utm_medium', 
-        'utm_campaign', 
-        'utm_term', 
-        'utm_content'
     ];
 
     protected $casts = [
@@ -53,5 +45,4 @@ class Donacion extends Model
     {
         return $this->belongsTo(User::class, 'confirmada_por');
     }
-    
 }

@@ -45,6 +45,8 @@
   "noMethods": "Las opciones de pago no están disponibles en este momento. Intenta de nuevo más tarde.",
   "next": "Siguiente",
   "back": "Atrás",
+  "sendError": "No pudimos enviar tu donación. Intenta de nuevo.",
+  "sending": "Enviando...",
   "finish": "Finalizar",
   "thanks": "¡Gracias!",
   "thanksText": "Recibimos tu información. Pronto confirmaremos tu donación.",
