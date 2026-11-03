@@ -42,7 +42,7 @@ export default function Donaciones() {
     <>
       <TablaVacia
         titulo="Donaciones"
-        columnas={['Donante', 'Monto', 'Moneda', 'Frecuencia', 'Método', 'Estado', 'Fecha', 'Acciones']}
+        columnas={['Donante', 'Monto', 'Moneda','Método', 'Estado', 'Fecha', 'Acciones']}
         mensajeVacio="Aún no hay donaciones registradas."
         textoAgregar="Agregar donación"
         permiteDescargar

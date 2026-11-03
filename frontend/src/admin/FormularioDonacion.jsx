@@ -63,13 +63,13 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
         </select>
       </div>
 
-        <div className="campo">
+        {/*<div className="campo">
         <label htmlFor="frecuencia">Frecuencia</label>
         <select id="frecuencia" name="frecuencia" value={datos.frecuencia} onChange={handleChange}>
           <option value="Única">Única</option>
           <option value="Mensual">Mensual</option>
         </select>
-      </div>
+      </div>]*/}
 
       <div className="campo">
         <label htmlFor="metodo">Método</label>
