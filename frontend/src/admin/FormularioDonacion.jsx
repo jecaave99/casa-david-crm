@@ -59,11 +59,11 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
         <label htmlFor="moneda">Moneda</label>
         <select id="moneda" name="moneda" value={datos.moneda} onChange={handleChange}>
           <option value="HNL">HNL</option>
-          <option value="USD">USD</option>
+          {/* <option value="USD">USD</option> */}
         </select>
       </div>
 
-      <div className="campo">
+        <div className="campo">
         <label htmlFor="frecuencia">Frecuencia</label>
         <select id="frecuencia" name="frecuencia" value={datos.frecuencia} onChange={handleChange}>
           <option value="Única">Única</option>
