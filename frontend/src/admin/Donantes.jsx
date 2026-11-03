@@ -9,7 +9,7 @@ const campos = [
   { nombre: 'tipo_persona', etiqueta: 'Tipo', tipo: 'select', opciones: ['Particular', 'Empresa'] },
   { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', requerido: true },
   { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel' },
-  { nombre: 'pais', etiqueta: 'País', tipo: 'select', opciones: ['Honduras', 'El Salvador', 'Guatemala', 'Nicaragua', 'Costa Rica', 'Estados Unidos', 'Otro'] },
+  //{ nombre: 'pais', etiqueta: 'País', tipo: 'select', opciones: ['Honduras', 'El Salvador', 'Guatemala', 'Nicaragua', 'Costa Rica', 'Estados Unidos', 'Otro'] },
 ]
 
 export default function Donantes() {
@@ -37,7 +37,7 @@ export default function Donantes() {
       d.tipo_persona,
       d.correo,
       d.telefono,
-      d.pais,
+      //d.pais,
       '—', // Acciones: lo haremos más adelante
     ],
   }))
@@ -46,7 +46,7 @@ export default function Donantes() {
     <>
       <TablaVacia
         titulo="Donantes"
-        columnas={['Nombre', 'Tipo', 'Correo', 'Teléfono', 'País', 'Acciones']}
+        columnas={['Nombre', 'Tipo', 'Correo', 'Teléfono', 'Acciones']}
         mensajeVacio="Aún no hay donantes registrados."
         textoAgregar="Agregar donante"
         permiteDescargar

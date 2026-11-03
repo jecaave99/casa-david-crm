@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { use } from 'react'
 
 const hoy = new Date().toLocaleDateString('en-CA') // formato AAAA-MM-DD
 
