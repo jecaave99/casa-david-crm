@@ -53,6 +53,8 @@ export default function Donar() {
   const { t, i18n } = useTranslation()
   const [paso, setPaso] = useState(1)
   const [enviado, setEnviado] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [errorEnvio, setErrorEnvio] = useState('')
   const [datos, setDatos] = useState(datosIniciales)
   const [utm] = useState(leerUtm)
   const [metodos, setMetodos] = useState([])
@@ -151,9 +153,21 @@ export default function Donar() {
     formulario.append('metodo_pago_id', forma === 'transferencia' ? cuentaId : enlace?.id ?? '')
     if (archivo) formulario.append('comprobante', archivo)
 
-    // TODO: enviar con fetch(`${API}/api/donaciones`, { method: 'POST', body: formulario })
-    // cuando el backend tenga esa ruta.
-    setEnviado(true)
+    formulario.append('idioma', i18n.language?.startsWith('es') ? 'es' : 'en')
+
+    setEnviando(true)
+    setErrorEnvio('')
+    fetch(`${API}/api/donaciones`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: formulario,
+    })
+      .then((respuesta) => {
+        if (!respuesta.ok) throw new Error('No se pudo enviar')
+        setEnviado(true)
+      })
+      .catch(() => setErrorEnvio(t('sendError')))
+      .finally(() => setEnviando(false))
   }
 
   if (enviado) {
@@ -386,6 +400,8 @@ export default function Donar() {
               </div>
             )}
 
+            {errorEnvio && <p className="mt-4 text-sm font-medium text-red-600">{errorEnvio}</p>}
+
             <div className="mt-8 flex justify-between gap-3">
               {paso > 1 ? (
                 <button
@@ -398,8 +414,8 @@ export default function Donar() {
               ) : (
                 <span />
               )}
-              <button type="submit" disabled={paso === 2 && !puedeFinalizar} className={botonPrimario}>
-                {paso === 1 ? t('next') : t('finish')}
+              <button type="submit" disabled={(paso === 2 && !puedeFinalizar) || enviando} className={botonPrimario}>
+                {paso === 1 ? t('next') : enviando ? t('sending') : t('finish')}
               </button>
             </div>
           </form>

@@ -45,6 +45,8 @@
   "noMethods": "Payment options are not available right now. Please try again later.",
   "next": "Next",
   "back": "Back",
+  "sendError": "We could not send your donation. Please try again.",
+  "sending": "Sending...",
   "finish": "Finish",
   "thanks": "Thank you!",
   "thanksText": "We received your information. We will confirm your donation soon.",
