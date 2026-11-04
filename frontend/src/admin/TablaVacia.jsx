@@ -8,17 +8,26 @@ export default function TablaVacia({
   permiteDescargar,
   filas = [],
   filtros = null,
+  columnaFecha = null,
   onAgregar ,
 }) {
-const [busqueda, setBusqueda] = useState('')
+  const [busqueda, setBusqueda] = useState('')
+  const [desde, setDesde] = useState('')
+  const [hasta, setHasta] = useState('')
+  const [rango, setRango] = useState({ desde: '', hasta: '' })
 
-const textoBuscado = busqueda.trim().toLowerCase()
+  const textoBuscado = busqueda.trim().toLowerCase()
 
-const filasFiltradas = filas.filter((fila) =>
-  fila.celdas.some((celda) =>
-    String(celda).toLowerCase().includes(textoBuscado)
-  )
-)
+  const filasFiltradas = filas.filter((fila) => {
+    const coincideTexto = fila.celdas.some((celda) =>
+      String(celda).toLowerCase().includes(textoBuscado)
+    )
+    const fecha = columnaFecha === null ? '' : String(fila.celdas[columnaFecha])
+    const dentroDelRango =
+      (!rango.desde || fecha >= rango.desde) && (!rango.hasta || fecha <= rango.hasta)
+    return coincideTexto && dentroDelRango
+  })
+
   return (
     <section>
       <div className="encabezado">
@@ -40,6 +49,26 @@ const filasFiltradas = filas.filter((fila) =>
       <div className="barra">
         <input type="search" className="buscador" placeholder="Buscar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         {filtros}
+        {columnaFecha !== null && (
+          <>
+            <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} aria-label="Desde" />
+            <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} aria-label="Hasta" />
+            <button type="button" className="boton" onClick={() => setRango({ desde, hasta })}>
+              Aplicar
+            </button>
+            <button
+              type="button"
+              className="boton-secundario"
+              onClick={() => {
+                setDesde('')
+                setHasta('')
+                setRango({ desde: '', hasta: '' })
+              }}
+            >
+              Limpiar
+            </button>
+          </>
+        )}
       </div>
       <div className="tabla-contenedor">
         <table>

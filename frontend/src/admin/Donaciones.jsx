@@ -35,17 +35,18 @@ export default function Donaciones() {
 
   const filas = donacionesFiltradas.map((d) => ({
     id: d.id,
-    celdas: [d.donante, d.monto, d.moneda, d.frecuencia, d.metodo, d.estado, d.fecha, '—'],
+    celdas: [d.donante, d.monto, d.metodo, d.estado, d.fecha, '—'],
   }))
 
   return (
     <>
       <TablaVacia
         titulo="Donaciones"
-        columnas={['Donante', 'Monto', 'Moneda','Método', 'Estado', 'Fecha', 'Acciones']}
+        columnas={['Donante', 'Monto', 'Método', 'Estado', 'Fecha', 'Acciones']}
         mensajeVacio="Aún no hay donaciones registradas."
         textoAgregar="Agregar donación"
         permiteDescargar
+        columnaFecha={4}
         filas={filas}
         onAgregar={() => setMostrarForm(true)}
         filtros={
