@@ -8,6 +8,7 @@ import Donaciones from './admin/Donaciones.jsx'
 import Campanas from './admin/Campanas.jsx'
 import Recibos from './admin/Recibos.jsx'
 import Usuarios from './admin/Usuarios.jsx'
+import RutaProtegida from './admin/RutaProtegida.jsx'
 
 function App() {
   return (
@@ -15,6 +16,8 @@ function App() {
       <Route path="/" element={<Navigate to="/donar" replace />} />
       <Route path="/donar" element={<Donar />} />
       <Route path="/admin/login" element={<Login />} />
+
+      <Route element={<RutaProtegida />}>
       <Route path="/admin" element={<LayoutAdmin />}>
         <Route index element={<Resumen />} />
         <Route path="donantes" element={<Donantes />} />
@@ -22,6 +25,7 @@ function App() {
         <Route path="campanas" element={<Campanas />} />
         <Route path="recibos" element={<Recibos />} />
         <Route path="usuarios" element={<Usuarios />} />
+      </Route>
       </Route>
     </Routes>
   )

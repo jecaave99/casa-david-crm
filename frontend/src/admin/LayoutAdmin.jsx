@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { cerrarSesion } from './services/authService.js'
 
 const secciones = [
   { ruta: '/admin', texto: 'Resumen', exacta: true },
@@ -10,6 +12,12 @@ const secciones = [
 ]
 
 export default function LayoutAdmin() {
+
+  const navigate = useNavigate()
+  async function handleCerrarSesion() {
+  await cerrarSesion()
+  navigate('/admin/login', { replace: true })
+}
   return (
     <div className="admin">
       <aside className="menu">
@@ -23,7 +31,7 @@ export default function LayoutAdmin() {
           ))}
         </nav>
         <div className="menu-pie">
-          <NavLink to="/admin/login">Cerrar sesión</NavLink>
+          <NavLink to="/admin/login" onClick={handleCerrarSesion}>Cerrar sesión</NavLink>
         </div>
       </aside>
       <main className="contenido">

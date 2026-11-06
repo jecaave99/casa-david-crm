@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { iniciarSesion } from './services/authService.js'
 
 const estiloInput =
   'w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-3 text-base text-tinta outline-none transition placeholder:text-slate-400 focus:border-marca focus:ring-2 focus:ring-marca/30'
@@ -30,6 +32,31 @@ function Icono({ children, className = 'h-5 w-5' }) {
 export default function Login() {
   const [verContrasena, setVerContrasena] = useState(false)
 
+   // Estado para el correo electrónico, la contraseña, el error y el estado de carga
+  const [correo, setCorreo] = useState('')
+  const [contrasena, setContrasena] = useState('')
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+  const navigate = useNavigate()
+  
+  async function handleSubmit(evento) {
+  evento.preventDefault()
+  setError('')
+  setCargando(true)
+  try {
+    await iniciarSesion(correo, contrasena)
+    navigate('/admin')
+  } catch (err) {
+    setError(
+      err.status === 401 || err.status === 422
+        ? 'Correo o contraseña incorrectos.'
+        : 'No se pudo conectar con el servidor.'
+    )
+  } finally {
+    setCargando(false)
+  }
+} // final handleSubmit
+  
   return (
     <main className="flex min-h-screen bg-linear-to-br from-marca-oscuro via-marca to-logo font-marca text-tinta lg:bg-none">
       {/* Panel de marca: solo en pantallas grandes */}
@@ -76,7 +103,7 @@ export default function Login() {
           <h1 className="text-3xl font-extrabold italic text-marca">Bienvenido de nuevo</h1>
           <p className="mb-8 mt-1 text-slate-500">Ingresa tus datos para acceder al panel.</p>
 
-          <form onSubmit={(evento) => evento.preventDefault()} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium">Correo electrónico</span>
               <span className="group relative block">
@@ -88,6 +115,8 @@ export default function Login() {
                 <input
                   type="email"
                   name="correo"
+                  value={correo}
+                  onChange={(e) => setCorreo(e.target.value)}
                   autoComplete="email"
                   placeholder="tu@correo.com"
                   className={estiloInput}
@@ -106,6 +135,8 @@ export default function Login() {
                 <input
                   type={verContrasena ? 'text' : 'password'}
                   name="contrasena"
+                  value={contrasena}
+                  onChange={(e) => setContrasena(e.target.value)}
                   autoComplete="current-password"
                   placeholder="••••••••"
                   className={`${estiloInput} pr-11`}
@@ -129,12 +160,15 @@ export default function Login() {
                 </button>
               </span>
             </label>
-
+             
+             {error && <p className="text-sm text-red-600">{error}</p>}
             <button
               type="submit"
+              disabled={cargando}
               className="group flex w-full items-center justify-center gap-2 rounded-xl bg-marca px-6 py-3 font-bold uppercase tracking-wide text-white shadow-lg shadow-marca/30 transition hover:bg-marca-oscuro"
             >
               Ingresar
+              {cargando ? 'Ingresando...' : 'Ingresar'}
               <Icono className="h-5 w-5 transition group-hover:translate-x-0.5">
                 <path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </Icono>
