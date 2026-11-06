@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -46,4 +47,7 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
 Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     Route::get('exportar/donaciones', [\App\Http\Controllers\Api\ExportController::class, 'donaciones']);
     Route::get('exportar/donantes', [\App\Http\Controllers\Api\ExportController::class, 'donantes']);
+});
+Route::middleware('auth:sanctum')->group(function () {
+    Route::patch('/donaciones/{id}/estado', [\App\Http\Controllers\Api\DonacionController::class, 'cambiarEstado']);
 });

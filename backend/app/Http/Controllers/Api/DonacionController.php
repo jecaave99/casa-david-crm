@@ -7,7 +7,7 @@ use App\Models\Donacion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-
+use Illuminate\Support\Facades\Auth;
 class DonacionController extends Controller
 {
     // GET /api/admin/donaciones?estado=pendiente&donante_id=1&moneda=HNL&desde=2026-10-01&hasta=2026-10-31&buscar=texto
@@ -105,6 +105,19 @@ class DonacionController extends Controller
 
         return response()->json(null, 204);
     }
+    public function cambiarEstado(Request $request, $id)
+    {
+        $request->validate(['estado' => 'required|in:confirmada,rechazada']);
+
+        $donacion = Donacion::findOrFail($id);
+        $donacion->update([
+            'estado' => $request->estado,
+            'revisado_por' => Auth::id(), // Guarda quién
+            'fecha_revision' => now()       // Guarda cuándo
+        ]);
+
+        return response()->json(['message' => 'Estado actualizado', 'donacion' => $donacion]);
+    }
 
     private function conRelaciones(Donacion $donacion): Donacion
     {
@@ -131,4 +144,5 @@ class DonacionController extends Controller
             'utm_campaign' => ['nullable', 'string', 'max:255'],
         ];
     }
+    
 }

@@ -23,6 +23,9 @@ class Donacion extends Model
         'utm_campaign',
         'confirmada_por',
         'confirmada_en',
+        'estado', 
+        'revisado_por', 
+        'fecha_revision'
     ];
 
     protected $casts = [
