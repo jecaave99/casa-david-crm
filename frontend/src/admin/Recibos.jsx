@@ -4,8 +4,7 @@ export default function Recibos() {
   return (
     <TablaVacia
       titulo="Recibos"
-      columnas={['Número', 'Donante', 'Monto', 'Fecha', 'Acciones']}
-      mensajeVacio="Aún no hay recibos generados."
+      columnas={['Número', 'Fecha', 'Nombre o razón social', 'RTN / Identidad', 'Valor', 'Acciones']}      mensajeVacio="Aún no hay recibos generados."
       permiteDescargar
     />
   )

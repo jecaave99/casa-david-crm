@@ -22,7 +22,7 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
 
   function validar() {
     const nuevos = {}
-    if (!datos.donante) nuevos.donante = 'Selecciona un donante.'
+    if (!datos.donante) nuevos.donante = 'Escribe o selecciona un donante.'
     if (!datos.monto || Number(datos.monto) <= 0) nuevos.monto = 'El monto debe ser mayor que 0.'
     if (!datos.fecha) nuevos.fecha = 'Indica la fecha.'
     return nuevos
@@ -38,14 +38,22 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="campo">
+          <div className="campo">
         <label htmlFor="donante">Donante</label>
-        <select id="donante" name="donante" value={datos.donante} onChange={handleChange}>
-          <option value="">Selecciona...</option>
+        <input
+          id="donante"
+          name="donante"
+          type="text"
+          list="lista-donantes"
+          placeholder="Escribe o selecciona..."
+          value={datos.donante}
+          onChange={handleChange}
+        />
+        <datalist id="lista-donantes">
           {donantes.map((d) => (
-            <option key={d.id} value={d.nombre}>{d.nombre}</option>
+            <option key={d.id} value={d.nombre} />
           ))}
-        </select>
+        </datalist>
         {errores.donante && <span className="error">{errores.donante}</span>}
       </div>
 
@@ -55,13 +63,7 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
         {errores.monto && <span className="error">{errores.monto}</span>}
       </div>
 
-      <div className="campo">
-        <label htmlFor="moneda">Moneda</label>
-        <select id="moneda" name="moneda" value={datos.moneda} onChange={handleChange}>
-          <option value="HNL">HNL</option>
-          {/* <option value="USD">USD</option> */}
-        </select>
-      </div>
+    
 
         {/*<div className="campo">
         <label htmlFor="frecuencia">Frecuencia</label>
