@@ -6,7 +6,7 @@ import { obtenerDonantes, crearDonante } from './services/donantesService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
-  { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'select', opciones: ['Particular', 'Empresa'] },
+  { nombre: 'tipo_persona', etiqueta: 'Tipo', tipo: 'select', opciones: ['Particular', 'Empresa'] },
   { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', requerido: true },
   { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel' },
   { nombre: 'ciudad', etiqueta: 'Ciudad' },

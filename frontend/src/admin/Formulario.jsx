@@ -9,6 +9,8 @@ export default function Formulario({ campos, onGuardar, onCancelar }) {
     )
   )
   const [errores, setErrores] = useState({})
+  const [errorGeneral, setErrorGeneral] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -23,12 +25,30 @@ export default function Formulario({ campos, onGuardar, onCancelar }) {
     return nuevos
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const nuevos = validar()
     setErrores(nuevos)
+    setErrorGeneral('')
     if (Object.keys(nuevos).length > 0) return
-    onGuardar(datos)
+
+    setGuardando(true)
+    try {
+      await onGuardar(datos)
+    } catch (err) {
+      if (err.errores) {
+        // Laravel manda { campo: ['mensaje', ...] }; mostramos el primero de cada campo
+        const delServidor = {}
+        for (const [campo, mensajes] of Object.entries(err.errores)) {
+          delServidor[campo] = mensajes[0]
+        }
+        setErrores(delServidor)
+      } else {
+        setErrorGeneral(err.message || 'No se pudo guardar.')
+      }
+    } finally {
+      setGuardando(false)
+    }
   }
 
   return (
@@ -56,9 +76,13 @@ export default function Formulario({ campos, onGuardar, onCancelar }) {
         )
       )}
 
+      {errorGeneral && <p className="error">{errorGeneral}</p>}
+
       <div className="acciones">
         <button type="button" className="boton-secundario" onClick={onCancelar}>Cancelar</button>
-        <button type="submit" className="boton">Guardar</button>
+        <button type="submit" className="boton" disabled={guardando}>
+          {guardando ? 'Guardando...' : 'Guardar'}
+        </button>
       </div>
     </form>
   )
