@@ -1,16 +1,30 @@
-import { donantesMock } from '../data/donantesMock.js'
+import { apiFetch } from './apiClient.js'
 
-let donantes = [...donantesMock]
+function deApi(d) {
+  return {
+    id: d.id,
+    nombre: d.nombre,
+    tipo: d.tipo_persona === 'empresa' ? 'Empresa' : 'Particular',
+    correo: d.correo,
+    telefono: d.telefono ?? '—',
+    ciudad: d.ciudad ?? '—',
+    donaciones: d.donaciones_count ?? 0,
+  }
+}
 
 export async function obtenerDonantes() {
-  // HOY: devuelve datos falsos
-  // MAÑANA: aquí irá fetch('/api/donantes') y nada más cambia
-  return [...donantes]
+  const respuesta = await apiFetch('/admin/donantes?por_pagina=100')
+  const lista = respuesta.data ?? respuesta
+  return lista.map(deApi)
 }
 
 export async function crearDonante(datos) {
-  // MAÑANA: fetch('/api/donantes', { method: 'POST', body: JSON.stringify(datos) })
-  const nuevo = { ...datos, id: Date.now() }
-  donantes = [...donantes, nuevo]
-  return nuevo
+  const respuesta = await apiFetch('/admin/donantes', {
+    method: 'POST',
+    body: {
+      ...datos,
+      tipo_persona: String(datos.tipo_persona || 'Particular').toLowerCase(),
+    },
+  })
+  return deApi(respuesta)
 }

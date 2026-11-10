@@ -1,23 +1,39 @@
-import { donacionesMock } from '../data/donacionesMock.js'
+import { apiFetch } from './apiClient.js'
 
-let donaciones = [...donacionesMock]
+const ESTADOS = {
+  pendiente: 'Pendiente',
+  confirmada: 'Confirmada',
+  rechazada: 'Rechazada',
+}
+
+// Traduce una donación de la API al formato que usa el panel
+function deApi(d) {
+  return {
+    id: d.id,
+    donanteId: d.donante_id,
+    donante: d.donante?.nombre ?? '—',
+    monto: Number(d.monto),
+    moneda: d.moneda,
+    metodo: d.metodo_pago?.nombre ?? '—',
+    estado: ESTADOS[d.estado] ?? d.estado,
+    fecha: d.created_at?.slice(0, 10) ?? '',
+  }
+}
 
 export async function obtenerDonaciones() {
-  return [...donaciones]
+  // por_pagina=100 es temporal, hasta implementar la paginación
+  const respuesta = await apiFetch('/admin/donaciones?por_pagina=100')
+  return respuesta.data.map(deApi)
 }
 
 export async function crearDonacion(datos) {
-  // MAÑANA: fetch('/api/donaciones', { method: 'POST', body: JSON.stringify(datos) })
-  const nueva = { ...datos, id: Date.now() }
-  donaciones = [...donaciones, nueva]
-  return nueva
+  const respuesta = await apiFetch('/admin/donaciones', {
+    method: 'POST',
+    body: datos,
+  })
+  return deApi(respuesta)
 }
 
-
-//import { donacionesMock } from '../data/donacionesMock.js'
-
-//export async function obtenerDonaciones() {
-  // HOY: devuelve datos falsos
-  // MAÑANA: aquí irá fetch('/api/donaciones') y nada más cambia
-  //return donacionesMock
-//}
+export async function obtenerMetodosPago() {
+  return apiFetch('/metodos-pago')
+}

@@ -1,19 +1,16 @@
 import { useState } from 'react'
-import { use } from 'react'
 
-const hoy = new Date().toLocaleDateString('en-CA') // formato AAAA-MM-DD
-
-export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) {
+export default function FormularioDonacion({ donantes, metodos, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState({
-    donante: '',
+    donante_id: '',
     monto: '',
     moneda: 'HNL',
-    frecuencia: 'Única',
-    metodo: 'Transferencia',
-    estado: 'Pendiente',
-    fecha: hoy,
+    metodo_pago_id: '',
+    referencia: '',
   })
   const [errores, setErrores] = useState({})
+  const [errorGeneral, setErrorGeneral] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -22,36 +19,59 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
 
   function validar() {
     const nuevos = {}
-    if (!datos.donante) nuevos.donante = 'Selecciona un donante.'
+    if (!datos.donante_id) nuevos.donante_id = 'Selecciona un donante.'
     if (!datos.monto || Number(datos.monto) <= 0) nuevos.monto = 'El monto debe ser mayor que 0.'
-    if (!datos.fecha) nuevos.fecha = 'Indica la fecha.'
     return nuevos
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const nuevos = validar()
     setErrores(nuevos)
+    setErrorGeneral('')
     if (Object.keys(nuevos).length > 0) return
-    onGuardar({ ...datos, monto: Number(datos.monto) })
+
+    setGuardando(true)
+    try {
+      await onGuardar({
+        donante_id: Number(datos.donante_id),
+        monto: Number(datos.monto),
+        moneda: datos.moneda,
+        metodo_pago_id: datos.metodo_pago_id ? Number(datos.metodo_pago_id) : null,
+        referencia: datos.referencia || null,
+      })
+    } catch (err) {
+      if (err.errores) {
+        // Laravel manda { campo: ['mensaje', ...] }; mostramos el primero de cada campo
+        const delServidor = {}
+        for (const [campo, mensajes] of Object.entries(err.errores)) {
+          delServidor[campo] = mensajes[0]
+        }
+        setErrores(delServidor)
+      } else {
+        setErrorGeneral(err.message || 'No se pudo guardar la donación.')
+      }
+    } finally {
+      setGuardando(false)
+    }
   }
 
   return (
     <form onSubmit={handleSubmit}>
       <div className="campo">
-        <label htmlFor="donante">Donante</label>
-        <select id="donante" name="donante" value={datos.donante} onChange={handleChange}>
+        <label htmlFor="donante_id">Donante</label>
+        <select id="donante_id" name="donante_id" value={datos.donante_id} onChange={handleChange}>
           <option value="">Selecciona...</option>
           {donantes.map((d) => (
-            <option key={d.id} value={d.nombre}>{d.nombre}</option>
+            <option key={d.id} value={d.id}>{d.nombre}</option>
           ))}
         </select>
-        {errores.donante && <span className="error">{errores.donante}</span>}
+        {errores.donante_id && <span className="error">{errores.donante_id}</span>}
       </div>
 
       <div className="campo">
         <label htmlFor="monto">Monto</label>
-        <input id="monto" name="monto" type="number" min="0" value={datos.monto} onChange={handleChange} />
+        <input id="monto" name="monto" type="number" min="0" step="0.01" value={datos.monto} onChange={handleChange} />
         {errores.monto && <span className="error">{errores.monto}</span>}
       </div>
 
@@ -63,31 +83,30 @@ export default function FormularioDonacion({ donantes, onGuardar, onCancelar }) 
         </select>
       </div>
 
-        {/*<div className="campo">
-        <label htmlFor="frecuencia">Frecuencia</label>
-        <select id="frecuencia" name="frecuencia" value={datos.frecuencia} onChange={handleChange}>
-          <option value="Única">Única</option>
-          <option value="Mensual">Mensual</option>
-        </select>
-      </div>]*/}
-
       <div className="campo">
-        <label htmlFor="metodo">Método</label>
-        <select id="metodo" name="metodo" value={datos.metodo} onChange={handleChange}>
-          <option value="Transferencia">Transferencia</option>
-          <option value="Tarjeta">Tarjeta</option>
+        <label htmlFor="metodo_pago_id">Método de pago</label>
+        <select id="metodo_pago_id" name="metodo_pago_id" value={datos.metodo_pago_id} onChange={handleChange}>
+          <option value="">Sin especificar</option>
+          {metodos.map((m) => (
+            <option key={m.id} value={m.id}>{m.nombre}</option>
+          ))}
         </select>
+        {errores.metodo_pago_id && <span className="error">{errores.metodo_pago_id}</span>}
       </div>
 
       <div className="campo">
-        <label htmlFor="fecha">Fecha</label>
-        <input id="fecha" name="fecha" type="date" value={datos.fecha} onChange={handleChange} />
-        {errores.fecha && <span className="error">{errores.fecha}</span>}
+        <label htmlFor="referencia">Referencia (opcional)</label>
+        <input id="referencia" name="referencia" type="text" value={datos.referencia} onChange={handleChange} />
+        {errores.referencia && <span className="error">{errores.referencia}</span>}
       </div>
+
+      {errorGeneral && <p className="error">{errorGeneral}</p>}
 
       <div className="acciones">
         <button type="button" className="boton-secundario" onClick={onCancelar}>Cancelar</button>
-        <button type="submit" className="boton">Guardar</button>
+        <button type="submit" className="boton" disabled={guardando}>
+          {guardando ? 'Guardando...' : 'Guardar'}
+        </button>
       </div>
     </form>
   )

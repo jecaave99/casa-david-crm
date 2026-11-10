@@ -6,10 +6,10 @@ import { obtenerDonantes, crearDonante } from './services/donantesService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
-  { nombre: 'tipo_persona', etiqueta: 'Tipo', tipo: 'select', opciones: ['Particular', 'Empresa'] },
+  { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'select', opciones: ['Particular', 'Empresa'] },
   { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', requerido: true },
   { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel' },
-  //{ nombre: 'pais', etiqueta: 'País', tipo: 'select', opciones: ['Honduras', 'El Salvador', 'Guatemala', 'Nicaragua', 'Costa Rica', 'Estados Unidos', 'Otro'] },
+  { nombre: 'ciudad', etiqueta: 'Ciudad' },
 ]
 
 export default function Donantes() {
@@ -34,10 +34,10 @@ export default function Donantes() {
     id: d.id,
     celdas: [
       d.nombre,
-      d.tipo_persona,
+      d.tipo,
       d.correo,
       d.telefono,
-      //d.pais,
+      d.ciudad,
       '—', // Acciones: lo haremos más adelante
     ],
   }))
@@ -46,7 +46,7 @@ export default function Donantes() {
     <>
       <TablaVacia
         titulo="Donantes"
-        columnas={['Nombre', 'Tipo', 'Correo', 'Teléfono', 'Acciones']}
+        columnas={['Nombre', 'Tipo', 'Correo', 'Teléfono', 'Ciudad', 'Acciones']}
         mensajeVacio="Aún no hay donantes registrados."
         textoAgregar="Agregar donante"
         permiteDescargar

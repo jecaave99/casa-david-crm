@@ -2,30 +2,34 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import FormularioDonacion from './FormularioDonacion.jsx'
-import { obtenerDonaciones, crearDonacion } from './services/donacionesService.js'
+import { obtenerDonaciones, crearDonacion, obtenerMetodosPago } from './services/donacionesService.js'
 import { obtenerDonantes } from './services/donantesService.js'
 
 export default function Donaciones() {
   const [donaciones, setDonaciones] = useState([])
   const [donantes, setDonantes] = useState([])
+  const [metodos, setMetodos] = useState([])
   const [estado, setEstado] = useState('Todos')
   const [mostrarForm, setMostrarForm] = useState(false)
 
   useEffect(() => {
     const cargar = async () => {
-      const [dataDonaciones, dataDonantes] = await Promise.all([
+      const [dataDonaciones, dataDonantes, dataMetodos] = await Promise.all([
         obtenerDonaciones(),
         obtenerDonantes(),
+        obtenerMetodosPago(),
       ])
       setDonaciones(dataDonaciones)
       setDonantes(dataDonantes)
+      setMetodos(dataMetodos)
     }
     cargar()
   }, [])
 
   async function guardar(datos) {
+    // Si falla, el error sube al formulario, que lo muestra
     const nueva = await crearDonacion(datos)
-    setDonaciones((anteriores) => [...anteriores, nueva])
+    setDonaciones((anteriores) => [nueva, ...anteriores])
     setMostrarForm(false)
   }
 
@@ -35,14 +39,14 @@ export default function Donaciones() {
 
   const filas = donacionesFiltradas.map((d) => ({
     id: d.id,
-    celdas: [d.donante, d.monto, d.moneda, d.frecuencia, d.metodo, d.estado, d.fecha, '—'],
+    celdas: [d.donante, d.monto, d.moneda, d.metodo, d.estado, d.fecha, '—'],
   }))
 
   return (
     <>
       <TablaVacia
         titulo="Donaciones"
-        columnas={['Donante', 'Monto', 'Moneda','Método', 'Estado', 'Fecha', 'Acciones']}
+        columnas={['Donante', 'Monto', 'Moneda', 'Método', 'Estado', 'Fecha', 'Acciones']}
         mensajeVacio="Aún no hay donaciones registradas."
         textoAgregar="Agregar donación"
         permiteDescargar
@@ -62,6 +66,7 @@ export default function Donaciones() {
         <Modal titulo="Agregar donación" onCerrar={() => setMostrarForm(false)}>
           <FormularioDonacion
             donantes={donantes}
+            metodos={metodos}
             onGuardar={guardar}
             onCancelar={() => setMostrarForm(false)}
           />
