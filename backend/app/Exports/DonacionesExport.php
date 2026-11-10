@@ -15,6 +15,8 @@ class DonacionesExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
     {
         return Donacion::query()
             ->with(['donante', 'metodoPago', 'confirmadaPor'])
+            ->when($this->desde, fn ($q) => $q->whereDate('created_at', '>=', $this->desde))
+            ->when($this->hasta, fn($q) => $q->whereDate('created_at', '<=', $this->hasta))
             ->latest();
     }
 
@@ -46,4 +48,10 @@ class DonacionesExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
             $donacion->confirmada_en?->format('Y-m-d H:i'),
         ];
     }
+    public function __construct(
+        private ?string $desde = null,
+        private ?string $hasta = null,
+    )
+    {}
+
 }

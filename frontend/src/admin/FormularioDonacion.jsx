@@ -75,13 +75,7 @@ export default function FormularioDonacion({ donantes, metodos, onGuardar, onCan
         {errores.monto && <span className="error">{errores.monto}</span>}
       </div>
 
-      <div className="campo">
-        <label htmlFor="moneda">Moneda</label>
-        <select id="moneda" name="moneda" value={datos.moneda} onChange={handleChange}>
-          <option value="HNL">HNL</option>
-          {/* <option value="USD">USD</option> */}
-        </select>
-      </div>
+    
 
       <div className="campo">
         <label htmlFor="metodo_pago_id">Método de pago</label>

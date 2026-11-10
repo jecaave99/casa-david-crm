@@ -5,14 +5,24 @@ namespace App\Http\Controllers\Api;
 use App\Exports\DonacionesExport;
 use App\Exports\DonantesExport;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+
 
 class ExportController extends Controller
 {
-    public function donaciones()
+    public function donaciones(Request $request)
     {
-        return Excel::download(new DonacionesExport, 'donaciones.xlsx');
-    }
+        $datos = $request->validate([
+            'desde' => ['nullable', 'date'],
+            'hasta'=> ['nullable', 'date', 'after_or_equal:desde'], 
+        ]);
+
+        return Excel::download(
+            new DonacionesExport($datos['desde'] ?? null,['hasta']?? null),
+            'donaciones.xlsx'
+        );
+        }
 
     public function donantes()
     {
