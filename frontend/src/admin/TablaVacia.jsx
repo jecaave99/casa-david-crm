@@ -10,6 +10,7 @@ export default function TablaVacia({
   filtros = null,
   columnaFecha = null,
   onAgregar ,
+  onDescargar = null,
 }) {
   const [busqueda, setBusqueda] = useState('')
   const [desde, setDesde] = useState('')
@@ -34,7 +35,7 @@ export default function TablaVacia({
         <h1>{titulo}</h1>
         <div className="acciones">
           {permiteDescargar && (
-            <button type="button" className="boton-secundario">
+            <button type="button" className="boton-secundario" onClick={() => onDescargar && onDescargar(rango)}>
               Descargar
             </button>
           )}
@@ -96,7 +97,7 @@ export default function TablaVacia({
               ))
             )}
           </tbody>
-          </table>
+        </table>
       </div>
       <p className="contador">
         Mostrando {filasFiltradas.length} de {filas.length}
