@@ -6,6 +6,7 @@ import Resumen from './admin/Resumen.jsx'
 import Donantes from './admin/Donantes.jsx'
 import Donaciones from './admin/Donaciones.jsx'
 import Campanas from './admin/Campanas.jsx'
+import MetodosPago from './admin/MetodosPago.jsx'
 import Recibos from './admin/Recibos.jsx'
 import Usuarios from './admin/Usuarios.jsx'
 import RutaProtegida from './admin/RutaProtegida.jsx'
@@ -23,6 +24,7 @@ function App() {
         <Route path="donantes" element={<Donantes />} />
         <Route path="donaciones" element={<Donaciones />} />
         <Route path="campanas" element={<Campanas />} />
+        <Route path="metodos-pago" element={<MetodosPago />} />
         <Route path="recibos" element={<Recibos />} />
         <Route path="usuarios" element={<Usuarios />} />
       </Route>

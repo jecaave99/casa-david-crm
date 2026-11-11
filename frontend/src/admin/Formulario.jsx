@@ -2,10 +2,13 @@ import { useState } from 'react'
 
 // Formulario sencillo a partir de una lista de campos.
 // Cada campo: { nombre, etiqueta, tipo: 'text' | 'email' | 'password' | 'select' | 'checkbox', opciones, requerido }
-export default function Formulario({ campos, onGuardar, onCancelar }) {
+export default function Formulario({ campos, valoresIniciales = {}, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState(() =>
     Object.fromEntries(
-      campos.map((c) => [c.nombre, c.tipo === 'checkbox' ? true : c.tipo === 'select' ? c.opciones[0] : ''])
+      campos.map((c) => [
+        c.nombre,
+        valoresIniciales[c.nombre] ?? (c.tipo === 'checkbox' ? true : c.tipo === 'select' ? c.opciones[0] : ''),
+      ])
     )
   )
   const [errores, setErrores] = useState({})
