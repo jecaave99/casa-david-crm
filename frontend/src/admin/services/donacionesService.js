@@ -17,6 +17,7 @@ function deApi(d) {
     metodo: d.metodo_pago?.nombre ?? '—',
     estado: ESTADOS[d.estado] ?? d.estado,
     fecha: d.created_at?.slice(0, 10) ?? '',
+    origen: d.utm_campaign || 'Directo',
   }
 }
 

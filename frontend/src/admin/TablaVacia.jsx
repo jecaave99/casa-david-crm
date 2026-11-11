@@ -96,8 +96,11 @@ export default function TablaVacia({
               ))
             )}
           </tbody>
-        </table>
+          </table>
       </div>
+      <p className="contador">
+        Mostrando {filasFiltradas.length} de {filas.length}
+      </p>
     </section>
   )
 }
