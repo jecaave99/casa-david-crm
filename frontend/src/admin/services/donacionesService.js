@@ -13,6 +13,11 @@ export async function crearDonacion(datos) {
   return nueva
 }
 
+export const cambiarEstadoDonacion = async (id, estado) => {
+    // estado debe ser "confirmada" o "rechazada"
+    const response = await apiClient.put(`/donaciones/${id}/estado`, { estado });
+    return response.data;
+    };
 
 //import { donacionesMock } from '../data/donacionesMock.js'
 
