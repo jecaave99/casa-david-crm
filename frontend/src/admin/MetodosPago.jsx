@@ -6,6 +6,7 @@ import {
   listarMetodosPago,
   crearMetodoPago,
   actualizarMetodoPago,
+  eliminarMetodoPago,
   aApi,
   aFormulario,
 } from './services/metodosPagoService.js'
@@ -49,6 +50,28 @@ export default function MetodosPago() {
     setFormulario(null)
   }
 
+  async function cambiarActivo(metodo) {
+    try {
+      const editado = await actualizarMetodoPago(metodo.id, { activo: !metodo.activo })
+      setMetodos((anteriores) =>
+        anteriores.map((m) => (m.id === editado.id ? { ...editado, donaciones: m.donaciones } : m))
+      )
+    } catch (e) {
+      alert(e.message)
+    }
+  }
+
+  async function eliminar(metodo) {
+    if (!window.confirm(`¿Eliminar "${metodo.nombre}"?`)) return
+    try {
+      await eliminarMetodoPago(metodo.id)
+      setMetodos((anteriores) => anteriores.filter((m) => m.id !== metodo.id))
+    } catch (e) {
+      // si ya tiene donaciones la API no deja borrarlo (409)
+      alert(e.message)
+    }
+  }
+
   const filas = metodos.map((m) => ({
     id: m.id,
     celdas: [
@@ -58,9 +81,17 @@ export default function MetodosPago() {
       m.detalle,
       m.activo ? 'Activo' : 'Inactivo',
       m.donaciones,
-      <button type="button" className="boton-secundario" onClick={() => setFormulario(m)}>
-        Editar
-      </button>,
+      <div className="acciones">
+        <button type="button" className="boton-secundario" onClick={() => setFormulario(m)}>
+          Editar
+        </button>
+        <button type="button" className="boton-secundario" onClick={() => cambiarActivo(m)}>
+          {m.activo ? 'Desactivar' : 'Activar'}
+        </button>
+        <button type="button" className="boton-secundario" onClick={() => eliminar(m)}>
+          Eliminar
+        </button>
+      </div>,
     ],
   }))
 
