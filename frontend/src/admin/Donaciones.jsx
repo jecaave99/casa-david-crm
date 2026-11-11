@@ -4,6 +4,7 @@ import Modal from './Modal.jsx'
 import FormularioDonacion from './FormularioDonacion.jsx'
 import { obtenerDonaciones, crearDonacion, obtenerMetodosPago } from './services/donacionesService.js'
 import { obtenerDonantes } from './services/donantesService.js'
+import { descargarExcel } from './services/exportService.js'
 
 export default function Donaciones() {
   const [donaciones, setDonaciones] = useState([])
@@ -53,6 +54,7 @@ export default function Donaciones() {
         columnaFecha={4}
         filas={filas}
         onAgregar={() => setMostrarForm(true)}
+        onDescargar={(rango) => descargarExcel('/admin/exportar/donaciones', 'donaciones.xlsx', rango)}
         filtros={
           <select value={estado} onChange={(e) => setEstado(e.target.value)}>
             <option value="Todos">Todos los estados</option>

@@ -19,7 +19,7 @@ class ExportController extends Controller
         ]);
 
         return Excel::download(
-            new DonacionesExport($datos['desde'] ?? null,['hasta']?? null),
+            new DonacionesExport($datos['desde'] ?? null,$datos['hasta']?? null),
             'donaciones.xlsx'
         );
         }
