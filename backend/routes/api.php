@@ -50,4 +50,11 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
 });
 Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/donaciones/{id}/estado', [\App\Http\Controllers\Api\DonacionController::class, 'cambiarEstado']);
+
+});
+
+// Campañas del panel (con resultados por utm_campaign).
+Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
+    Route::apiResource('campanas', \App\Http\Controllers\Api\CampanaController::class)
+        ->parameters(['campanas' => 'campana']);
 });
