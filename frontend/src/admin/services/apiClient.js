@@ -21,7 +21,7 @@ export async function apiFetch(ruta, { method = 'GET', body } = {}) {
   const datos = await respuesta.json().catch(() => null)
 
   if (!respuesta.ok) {
-    const error = new Error(datos?.message || 'Error en la solicitud')
+    const error = new Error(datos?.message || datos?.mensaje || 'Error en la solicitud')
     error.status = respuesta.status
     error.errores = datos?.errors
     throw error
