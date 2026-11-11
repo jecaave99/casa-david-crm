@@ -167,7 +167,6 @@ export default function Login() {
               disabled={cargando}
               className="group flex w-full items-center justify-center gap-2 rounded-xl bg-marca px-6 py-3 font-bold uppercase tracking-wide text-white shadow-lg shadow-marca/30 transition hover:bg-marca-oscuro"
             >
-              Ingresar
               {cargando ? 'Ingresando...' : 'Ingresar'}
               <Icono className="h-5 w-5 transition group-hover:translate-x-0.5">
                 <path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
