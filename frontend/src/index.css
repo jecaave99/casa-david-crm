@@ -112,17 +112,18 @@
   .menu-pie { margin-top: auto; padding-top: 16px; border-top: 1px solid #e2e8f0; }
   .menu-pie a { display: block; font-size: 0.9rem; color: #64748b; }
 
-  .contenido { flex: 1; min-width: 0; padding: 32px; }
-  .contenido > * { max-width: 1200px; margin-inline: auto; }
+  .contenido { flex: 1; min-width: 0; padding: 32px clamp(16px, 3vw, 48px); }
+  /* Ocupa todo el ancho disponible; el límite solo aplica en monitores muy anchos */
+  .contenido > * { max-width: 1760px; margin-inline: auto; }
   .contenido h1 { margin: 0; font-size: 1.9rem; font-weight: 800; font-style: italic; color: var(--color-marca); }
   .contenido h2 { margin: 0; font-size: 1.25rem; font-weight: 700; }
 
-  .encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
   .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Tablas */
-  .barra { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .buscador { max-width: 320px; }
+  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .buscador { flex: 1 1 280px; max-width: 420px; }
   .barra select { width: auto; min-width: 200px; }
   .barra select {
     appearance: none;
@@ -148,9 +149,9 @@
     border-radius: 16px;
     box-shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 4px 16px rgb(15 23 42 / 0.04);
   }
-  .tabla-contenedor table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .tabla-contenedor table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.95rem; }
   .tabla-contenedor th {
-    padding: 12px 16px;
+    padding: 14px 20px;
     text-align: left;
     font-size: 0.75rem;
     font-weight: 700;
@@ -161,11 +162,13 @@
     border-bottom: 1px solid #e2e8f0;
     white-space: nowrap;
   }
-  .tabla-contenedor td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+  .tabla-contenedor td { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+  /* La última columna siempre es Acciones: angosta y a la derecha para dejar espacio a los datos */
+  .tabla-contenedor th:last-child,
+  .tabla-contenedor td:last-child:not(.vacio) { width: 1%; text-align: right; }
   .tabla-contenedor tbody tr:last-child td { border-bottom: 0; }
   .tabla-contenedor tbody tr:hover td { background: #f8fafc; }
-  .tabla-contenedor td.vacio { padding: 48px 16px; text-align: center; color: #64748b; white-space: normal; }
-  .contador { margin-top: 10px; font-size: 0.85rem; color: #64748b; }
+  .tabla-contenedor td.vacio { padding: 48px 16px; text-align: center; color: #64748b; white-space: normal; }  .contador { margin-top: 10px; font-size: 0.85rem; color: #64748b; }
 
   /* Resumen: tarjetas */
   /* 4 columnas en pantallas grandes, 2 en medianas y 1 en celular (ver media queries abajo) */
@@ -282,6 +285,9 @@
     .menu a { white-space: nowrap; }
     .menu-pie { display: none; }
     .contenido { padding: 20px 16px; }
+    .encabezado { margin-bottom: 16px; }
+    .tabla-contenedor th,
+    .tabla-contenedor td { padding: 12px 14px; }
     .buscador,
     .barra select { max-width: none; width: 100%; }
   }
