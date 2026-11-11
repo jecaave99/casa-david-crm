@@ -105,18 +105,28 @@ class DonacionController extends Controller
 
         return response()->json(null, 204);
     }
+    //Donacion ( confirmar o rechazar)
     public function cambiarEstado(Request $request, $id)
     {
-        $request->validate(['estado' => 'required|in:confirmada,rechazada']);
-
-        $donacion = Donacion::findOrFail($id);
-        $donacion->update([
-            'estado' => $request->estado,
-            'revisado_por' => Auth::id(), // Guarda quién
-            'fecha_revision' => now()       // Guarda cuándo
+        $request->validate([
+            'estado' => 'required|in:confirmada,rechazada'
         ]);
 
-        return response()->json(['message' => 'Estado actualizado', 'donacion' => $donacion]);
+        $donacion = Donacion::findOrFail($id);
+        
+        // Actualiza el estado
+        $donacion->estado = $request->estado;
+        
+        // Guarda quién y cuándo (requiere que el usuario esté autenticado)
+        $donacion->revisado_por = Auth::id();
+        $donacion->fecha_revision = now(); 
+        
+        $donacion->save();
+
+        return response()->json([
+            'message' => 'Estado de donación actualizado correctamente', 
+            'donacion' => $donacion->load('revisor') // Devuelve la donación con los datos del usuario
+        ]);
     }
 
     private function conRelaciones(Donacion $donacion): Donacion
