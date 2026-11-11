@@ -244,4 +244,16 @@
     .buscador,
     .barra select { max-width: none; width: 100%; }
   }
+
+.graficas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grafica { display: block; min-height: 0; border: 0; box-shadow: 0 1px 3px rgb(15 23 42 / 0.08); }
+.grafica h2 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+.barra-fila { display: grid; grid-template-columns: 110px 1fr 90px; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+.barra-pista { background: #e5e7eb; border-radius: 6px; height: 14px; overflow: hidden; }
+.barra-relleno { background: var(--color-marca); height: 100%; border-radius: 6px; }
+.barra-valor { text-align: right; font-weight: 600; }
+@media (max-width: 900px) { .graficas { grid-template-columns: 1fr; } 
+
+.contador { margin-top: 10px; font-size: 0.85rem; color: #64748b; }
+}
 }
