@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
-import { listarMetodosPago, crearMetodoPago, aApi } from './services/metodosPagoService.js'
+import {
+  listarMetodosPago,
+  crearMetodoPago,
+  actualizarMetodoPago,
+  aApi,
+  aFormulario,
+} from './services/metodosPagoService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
@@ -20,7 +26,8 @@ const campos = [
 export default function MetodosPago() {
   const [metodos, setMetodos] = useState([])
   const [error, setError] = useState('')
-  const [mostrarForm, setMostrarForm] = useState(false)
+  // null = cerrado, 'nuevo' = agregar, o el método que se está editando
+  const [formulario, setFormulario] = useState(null)
 
   useEffect(() => {
     listarMetodosPago()
@@ -29,9 +36,17 @@ export default function MetodosPago() {
   }, [])
 
   async function guardar(datos) {
-    const nuevo = await crearMetodoPago(aApi(datos))
-    setMetodos((anteriores) => [...anteriores, nuevo])
-    setMostrarForm(false)
+    if (formulario === 'nuevo') {
+      const nuevo = await crearMetodoPago(aApi(datos))
+      setMetodos((anteriores) => [...anteriores, nuevo])
+    } else {
+      const editado = await actualizarMetodoPago(formulario.id, aApi(datos))
+      // la API no devuelve el conteo de donaciones al editar, se deja el que ya tenía
+      setMetodos((anteriores) =>
+        anteriores.map((m) => (m.id === editado.id ? { ...editado, donaciones: m.donaciones } : m))
+      )
+    }
+    setFormulario(null)
   }
 
   const filas = metodos.map((m) => ({
@@ -43,7 +58,9 @@ export default function MetodosPago() {
       m.detalle,
       m.activo ? 'Activo' : 'Inactivo',
       m.donaciones,
-      '—',
+      <button type="button" className="boton-secundario" onClick={() => setFormulario(m)}>
+        Editar
+      </button>,
     ],
   }))
 
@@ -56,12 +73,20 @@ export default function MetodosPago() {
         mensajeVacio="Aún no hay métodos de pago registrados."
         textoAgregar="Agregar método"
         filas={filas}
-        onAgregar={() => setMostrarForm(true)}
+        onAgregar={() => setFormulario('nuevo')}
       />
 
-      {mostrarForm && (
-        <Modal titulo="Agregar método de pago" onCerrar={() => setMostrarForm(false)}>
-          <Formulario campos={campos} onGuardar={guardar} onCancelar={() => setMostrarForm(false)} />
+      {formulario && (
+        <Modal
+          titulo={formulario === 'nuevo' ? 'Agregar método de pago' : 'Editar método de pago'}
+          onCerrar={() => setFormulario(null)}
+        >
+          <Formulario
+            campos={campos}
+            valoresIniciales={formulario === 'nuevo' ? {} : aFormulario(formulario)}
+            onGuardar={guardar}
+            onCancelar={() => setFormulario(null)}
+          />
         </Modal>
       )}
     </>
