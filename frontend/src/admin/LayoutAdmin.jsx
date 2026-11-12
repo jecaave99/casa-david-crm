@@ -7,6 +7,7 @@ const secciones = [
   { ruta: '/admin/donantes', texto: 'Donantes' },
   { ruta: '/admin/donaciones', texto: 'Donaciones' },
   { ruta: '/admin/campanas', texto: 'Campañas' },
+  { ruta: '/admin/metodos-pago', texto: 'Métodos de pago' },
   { ruta: '/admin/recibos', texto: 'Recibos' },
   { ruta: '/admin/usuarios', texto: 'Usuarios' },
 ]
