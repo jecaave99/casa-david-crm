@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Donacion;
+use App\Services\ReciboService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
 class DonacionController extends Controller
 {
     // GET /api/admin/donaciones?estado=pendiente&donante_id=1&moneda=HNL&desde=2026-10-01&hasta=2026-10-31&buscar=texto
@@ -56,14 +59,17 @@ class DonacionController extends Controller
             ->paginate($request->integer('por_pagina', 15));
     }
 
-    // POST /api/admin/donaciones  (registro manual; queda en estado pendiente)
+    // POST /api/admin/donaciones (registro manual; queda pendiente)
     public function store(Request $request): JsonResponse
     {
         $datos = $request->validate($this->reglas());
 
         $donacion = Donacion::create($datos);
 
-        return response()->json($this->conRelaciones($donacion->refresh()), 201);
+        return response()->json(
+            $this->conRelaciones($donacion->refresh()),
+            201
+        );
     }
 
     // GET /api/admin/donaciones/{id}
@@ -105,18 +111,65 @@ class DonacionController extends Controller
 
         return response()->json(null, 204);
     }
-        public function cambiarEstado(Request $request, $id)
-    {
-        $request->validate(['estado' => 'required|in:confirmada,rechazada']);
 
-        $donacion = Donacion::findOrFail($id);
-        $donacion->update([
-            'estado' => $request->estado,
-            'confirmada_por' => Auth::id(), // Guarda quién
-            'confirmada_en' => now()        // Guarda cuándo
+    // PUT/PATCH /api/admin/donaciones/{id}/estado
+    // Al confirmar, genera automáticamente el recibo.
+    public function cambiarEstado(
+        Request $request,
+        $id,
+        ReciboService $reciboService
+    ): JsonResponse {
+        $datos = $request->validate([
+            'estado' => ['required', 'in:confirmada,rechazada'],
         ]);
 
-        return response()->json(['message' => 'Estado actualizado', 'donacion' => $donacion]);
+        return DB::transaction(function () use (
+            $datos,
+            $id,
+            $reciboService
+        ) {
+            // Bloquear la donación durante el proceso.
+            $donacion = Donacion::with('donante')
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            // Una donación confirmada no puede rechazarse después.
+            if (
+                $donacion->estado === 'confirmada'
+                && $datos['estado'] === 'rechazada'
+            ) {
+                return response()->json([
+                    'mensaje' => 'Una donación confirmada no puede rechazarse.',
+                ], 409);
+            }
+
+            if ($datos['estado'] === 'confirmada') {
+                $donacion->update([
+                    'estado' => 'confirmada',
+                    'confirmada_por' => Auth::id(),
+                    'confirmada_en' => $donacion->confirmada_en ?? now(),
+                ]);
+
+                // Crear el recibo o recuperar el existente.
+                $recibo = $reciboService->crear($donacion);
+            } else {
+                $donacion->update([
+                    'estado' => 'rechazada',
+                ]);
+
+                $recibo = null;
+            }
+
+            return response()->json([
+                'message' => 'Estado actualizado correctamente.',
+                'donacion' => $donacion->fresh()->load([
+                    'donante:id,nombre,correo',
+                    'metodoPago:id,nombre,tipo',
+                    'confirmadaPor:id,name',
+                ]),
+                'recibo' => $recibo,
+            ]);
+        });
     }
 
     private function conRelaciones(Donacion $donacion): Donacion
@@ -129,13 +182,27 @@ class DonacionController extends Controller
 
     private function reglas(?Donacion $donacion = null): array
     {
-        // Al crear, donante y monto son obligatorios; al editar, solo si vienen.
+        // Al crear, donante y monto son obligatorios.
+        // Al editar, solo se validan si vienen en la petición.
         $obligatorio = $donacion ? 'sometimes' : 'required';
 
         return [
-            'donante_id' => [$obligatorio, 'integer', Rule::exists('donantes', 'id')],
-            'metodo_pago_id' => ['nullable', 'integer', Rule::exists('metodos_pago', 'id')],
-            'monto' => [$obligatorio, 'numeric', 'gt:0', 'max:9999999999.99'],
+            'donante_id' => [
+                $obligatorio,
+                'integer',
+                Rule::exists('donantes', 'id'),
+            ],
+            'metodo_pago_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('metodos_pago', 'id'),
+            ],
+            'monto' => [
+                $obligatorio,
+                'numeric',
+                'gt:0',
+                'max:9999999999.99',
+            ],
             'moneda' => ['sometimes', Rule::in(['HNL', 'USD'])],
             'referencia' => ['nullable', 'string', 'max:255'],
             'solicita_recibo' => ['sometimes', 'boolean'],
@@ -144,5 +211,4 @@ class DonacionController extends Controller
             'utm_campaign' => ['nullable', 'string', 'max:255'],
         ];
     }
-    
 }
