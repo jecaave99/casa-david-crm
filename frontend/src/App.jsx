@@ -11,6 +11,7 @@ import Recibos from './admin/Recibos.jsx'
 import Usuarios from './admin/Usuarios.jsx'
 import RutaProtegida from './admin/RutaProtegida.jsx'
 
+
 function App() {
   return (
     <Routes>

@@ -18,6 +18,7 @@ function deApi(d) {
     estado: ESTADOS[d.estado] ?? d.estado,
     fecha: d.created_at?.slice(0, 10) ?? '',
     origen: d.utm_campaign || 'Directo',
+    campana: d.utm_campaign ?? '', // para filtrar por campaña
   }
 }
 
@@ -33,6 +34,13 @@ export async function crearDonacion(datos) {
     body: datos,
   })
   return deApi(respuesta)
+}
+export async function cambiarEstadoDonacion(id, estado) {
+  // estado: 'confirmada' o 'rechazada' (minúscula, como valida el backend)
+  return apiFetch(`/donaciones/${id}/estado`, {
+    method: 'PATCH',
+    body: { estado },
+  })
 }
 
 export async function obtenerMetodosPago() {

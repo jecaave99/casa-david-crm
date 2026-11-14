@@ -20,7 +20,7 @@ export default function TablaVacia({
   const textoBuscado = busqueda.trim().toLowerCase()
 
   const filasFiltradas = filas.filter((fila) => {
-    const coincideTexto = fila.celdas.some((celda) =>
+    const coincideTexto = fila.celdas.some((celda) => typeof celda !== 'object' &&
       String(celda).toLowerCase().includes(textoBuscado)
     )
     const fecha = columnaFecha === null ? '' : String(fila.celdas[columnaFecha])
