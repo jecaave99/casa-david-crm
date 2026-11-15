@@ -5,12 +5,6 @@ import { iniciarSesion } from './services/authService.js'
 const estiloInput =
   'w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-3 text-base text-tinta outline-none transition placeholder:text-slate-400 focus:border-marca focus:ring-2 focus:ring-marca/30'
 
-const puntos = [
-  'Registra donantes y donaciones',
-  'Da seguimiento a tus campañas',
-  'Genera recibos en un clic',
-]
-
 // Íconos de línea (Heroicons, licencia MIT)
 function Icono({ children, className = 'h-5 w-5' }) {
   return (
@@ -58,50 +52,13 @@ export default function Login() {
 } // final handleSubmit
   
   return (
-    <main className="flex min-h-screen bg-linear-to-br from-marca-oscuro via-marca to-logo font-marca text-tinta lg:bg-none">
-      {/* Panel de marca: solo en pantallas grandes */}
-      <section className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-linear-to-br from-marca-oscuro via-marca to-logo p-12 text-white lg:flex">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -left-20 top-1/3 h-56 w-56 rounded-full bg-menta/15" />
-        <svg
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-48 w-full"
-          viewBox="0 0 600 200"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M0 110 C150 50 320 170 600 80 L600 200 L0 200 Z" className="fill-menta/40" />
-          <path d="M0 150 C200 95 360 195 600 125 L600 200 L0 200 Z" className="fill-white/15" />
-        </svg>
+    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-linear-to-br from-marca-oscuro via-marca to-logo font-marca text-tinta">
+      <section className="relative z-10 flex flex-1 items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-[0_20px_60px_-15px_rgb(15_40_60/0.5)] sm:p-8">
+          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto mb-5 h-24 w-auto" />
 
-        <p className="relative text-sm font-bold uppercase tracking-[0.2em] text-white/80">Casa David Honduras</p>
-
-        <div className="relative max-w-lg">
-          <p className="text-5xl font-extrabold italic leading-tight">Más que hospedaje, ofrecemos esperanza.</p>
-          <p className="mt-4 text-lg text-white/85">
-            Administra donantes, donaciones y campañas desde un solo lugar.
-          </p>
-          <ul className="mt-8 space-y-3">
-            {puntos.map((punto) => (
-              <li key={punto} className="flex items-center gap-3 font-medium">
-                <Icono className="h-6 w-6 shrink-0 text-menta">
-                  <path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </Icono>
-                {punto}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="relative text-sm text-white/70">© {new Date().getFullYear()} Casa David Honduras</p>
-      </section>
-
-      {/* Formulario: tarjeta sobre el degradado en pantallas pequeñas, panel blanco en grandes */}
-      <section className="flex flex-1 items-center justify-center px-4 py-10 lg:bg-white lg:px-12">
-        <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl sm:p-8 lg:rounded-none lg:p-0 lg:shadow-none">
-          <img src="/logo.jpg" alt="Casa David Honduras" className="mb-8 h-20 w-auto" />
-
-          <h1 className="text-3xl font-extrabold italic text-marca">Bienvenido de nuevo</h1>
-          <p className="mb-8 mt-1 text-slate-500">Ingresa tus datos para acceder al panel.</p>
+          <h1 className="text-center text-2xl font-extrabold italic text-marca sm:text-3xl">Bienvenido de nuevo</h1>
+          <p className="mb-8 mt-1 text-center text-slate-500">Ingresa tus datos para acceder al panel.</p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <label className="block">
@@ -174,11 +131,15 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
+          <p className="mt-6 text-center text-sm text-slate-500">
             ¿Problemas para entrar? Escribe al administrador del sistema.
           </p>
         </div>
       </section>
+
+      <p className="absolute inset-x-0 bottom-4 z-10 text-center text-sm text-white/75">
+        <span className="hidden sm:inline">Más que hospedaje, ofrecemos esperanza · </span>© {new Date().getFullYear()} Casa David Honduras
+      </p>
     </main>
   )
 }
