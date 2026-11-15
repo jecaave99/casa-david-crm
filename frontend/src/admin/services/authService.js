@@ -27,3 +27,15 @@ export async function cerrarSesion() {
 export function estaAutenticado() {
   return Boolean(localStorage.getItem('token'))
 }
+
+export function usuarioActual() {
+  try {
+    return JSON.parse(localStorage.getItem('usuario'))
+  } catch {
+    return null
+  }
+}
+
+export function esAdmin() {
+  return usuarioActual()?.rol === 'admin'
+}
