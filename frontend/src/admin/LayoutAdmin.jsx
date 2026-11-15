@@ -1,20 +1,22 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
-import { cerrarSesion } from './services/authService.js'
+import { cerrarSesion, esAdmin } from './services/authService.js'
 
 const secciones = [
   { ruta: '/admin', texto: 'Resumen', exacta: true },
   { ruta: '/admin/donantes', texto: 'Donantes' },
   { ruta: '/admin/donaciones', texto: 'Donaciones' },
   { ruta: '/admin/campanas', texto: 'Campañas' },
-  { ruta: '/admin/metodos-pago', texto: 'Métodos de pago' },
+  { ruta: '/admin/metodos-pago', texto: 'Métodos de pago', soloAdmin: true },
   { ruta: '/admin/recibos', texto: 'Recibos' },
-  { ruta: '/admin/usuarios', texto: 'Usuarios' },
+  { ruta: '/admin/usuarios', texto: 'Usuarios', soloAdmin: true },
 ]
 
 export default function LayoutAdmin() {
 
   const navigate = useNavigate()
+  const visibles = secciones.filter((s) => !s.soloAdmin || esAdmin())
+
   async function handleCerrarSesion() {
   await cerrarSesion()
   navigate('/admin/login', { replace: true })
@@ -25,7 +27,7 @@ export default function LayoutAdmin() {
         <img src="/logo.jpg" alt="Casa David Honduras" className="menu-logo" />
         <h2>Panel de administración</h2>
         <nav>
-          {secciones.map((seccion) => (
+          {visibles.map((seccion) => (
             <NavLink key={seccion.ruta} to={seccion.ruta} end={seccion.exacta}>
               {seccion.texto}
             </NavLink>
