@@ -25,9 +25,11 @@ function App() {
         <Route path="donantes" element={<Donantes />} />
         <Route path="donaciones" element={<Donaciones />} />
         <Route path="campanas" element={<Campanas />} />
-        <Route path="metodos-pago" element={<MetodosPago />} />
         <Route path="recibos" element={<Recibos />} />
-        <Route path="usuarios" element={<Usuarios />} />
+        <Route element={<RutaProtegida soloAdmin />}>
+          <Route path="metodos-pago" element={<MetodosPago />} />
+          <Route path="usuarios" element={<Usuarios />} />
+        </Route>
       </Route>
       </Route>
     </Routes>
