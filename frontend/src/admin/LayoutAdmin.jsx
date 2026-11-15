@@ -10,6 +10,7 @@ const secciones = [
   { ruta: '/admin/metodos-pago', texto: 'Métodos de pago', soloAdmin: true },
   { ruta: '/admin/recibos', texto: 'Recibos' },
   { ruta: '/admin/usuarios', texto: 'Usuarios', soloAdmin: true },
+  { ruta: '/admin/fundacion', texto: 'Datos de la fundación', soloAdmin: true },
 ]
 
 export default function LayoutAdmin() {

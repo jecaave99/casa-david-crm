@@ -9,6 +9,7 @@ import Campanas from './admin/Campanas.jsx'
 import MetodosPago from './admin/MetodosPago.jsx'
 import Recibos from './admin/Recibos.jsx'
 import Usuarios from './admin/Usuarios.jsx'
+import Fundacion from './admin/Fundacion.jsx'
 import RutaProtegida from './admin/RutaProtegida.jsx'
 
 
@@ -29,6 +30,7 @@ function App() {
         <Route element={<RutaProtegida soloAdmin />}>
           <Route path="metodos-pago" element={<MetodosPago />} />
           <Route path="usuarios" element={<Usuarios />} />
+          <Route path="fundacion" element={<Fundacion />} />
         </Route>
       </Route>
       </Route>
