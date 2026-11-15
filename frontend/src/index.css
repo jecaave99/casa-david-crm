@@ -332,6 +332,23 @@
   .modal-encabezado h2 { margin: 0; font-size: 1.35rem; font-weight: 800; font-style: italic; color: var(--color-marca); }
   .modal form > .acciones { justify-content: flex-end; margin-top: 8px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
 
+  /* Formulario en página (Datos de la fundación) */
+  .descripcion { margin: 6px 0 0; color: #64748b; }
+  .panel-formulario {
+    max-width: 760px;
+    margin-inline: 0;
+    padding: 28px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+  }
+  .panel-formulario form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .panel-formulario form > p,
+  .panel-formulario form > .acciones,
+  .panel-formulario .campo:has(#domicilio) { grid-column: 1 / -1; }
+  .panel-formulario form > .acciones { justify-content: flex-end; margin-top: 8px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+  .exito { margin: 12px 0 0; font-weight: 600; color: var(--color-menta-oscuro); }
+
   /* Pantallas pequeñas: el menú pasa arriba */
   @media (max-width: 768px) {
     .admin { flex-direction: column; }
@@ -354,5 +371,7 @@
     .tabla-contenedor td { padding: 12px 14px; }
     .buscador,
     .barra select { max-width: none; width: 100%; }
+    .panel-formulario { padding: 20px; }
+    .panel-formulario form { grid-template-columns: 1fr; }
   }
 }
