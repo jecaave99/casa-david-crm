@@ -23,6 +23,24 @@ function Icono({ children, className = 'h-5 w-5' }) {
   )
 }
 
+// Logo en blanco y transparente a los lados de la tarjeta (en celular no se muestra)
+function MarcaDeAgua({ lado }) {
+  return (
+    <img
+      src="/logo.jpg"
+      alt=""
+      aria-hidden="true"
+      style={{
+        [lado]: 'calc(25vw - 96px)',
+        width: 'min(420px, calc(35vw - 134px))',
+      }}
+      className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 opacity-[0.08] mix-blend-screen [filter:grayscale(1)_invert(1)_brightness(4)] lg:block ${
+        lado === 'left' ? '-translate-x-1/2' : 'translate-x-1/2'
+      }`}
+    />
+  )
+}
+
 export default function Login() {
   const [verContrasena, setVerContrasena] = useState(false)
 
@@ -53,6 +71,9 @@ export default function Login() {
   
   return (
     <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-linear-to-br from-marca-oscuro via-marca to-logo font-marca text-tinta">
+      <MarcaDeAgua lado="left" />
+      <MarcaDeAgua lado="right" />
+
       <section className="relative z-10 flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-[0_20px_60px_-15px_rgb(15_40_60/0.5)] sm:p-8">
           <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto mb-5 h-24 w-auto" />
