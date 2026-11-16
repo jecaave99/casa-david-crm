@@ -19,6 +19,8 @@ function deApi(d) {
     fecha: d.created_at?.slice(0, 10) ?? '',
     origen: d.utm_campaign || 'Directo',
     campana: d.utm_campaign ?? '', // para filtrar por campaña
+    metodoPagoId: d.metodo_pago_id ?? null,
+    referencia: d.referencia ?? '',
   }
 }
 
@@ -45,4 +47,12 @@ export async function cambiarEstadoDonacion(id, estado) {
 
 export async function obtenerMetodosPago() {
   return apiFetch('/metodos-pago')
+}
+
+export async function actualizarDonacion(id, datos) {
+  const respuesta = await apiFetch(`/admin/donaciones/${id}`, {
+    method: 'PUT',
+    body: datos,
+  })
+  return deApi(respuesta)
 }
