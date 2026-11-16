@@ -6,7 +6,7 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 const estiloInput =
   'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-tinta outline-none focus:border-marca focus:ring-2 focus:ring-marca/30'
 const botonPrimario =
-  'rounded-xl bg-marca px-6 py-3 font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-marca-oscuro disabled:cursor-not-allowed disabled:opacity-50'
+  'rounded-xl bg-marca px-4 py-3 font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-marca-oscuro disabled:cursor-not-allowed disabled:opacity-50 sm:px-6'
 const botonSecundario =
   'rounded-xl bg-menta px-6 py-3 font-bold uppercase tracking-wide text-tinta shadow-md transition hover:bg-menta-oscuro'
 
@@ -119,6 +119,11 @@ export default function Donar() {
     })
   }
 
+  const irAPaso = (numero) => {
+    setPaso(numero)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const cambiarIdioma = (idioma) => {
     i18n.changeLanguage(idioma)
     try {
@@ -141,7 +146,7 @@ export default function Donar() {
   const alEnviar = (evento) => {
     evento.preventDefault()
     if (paso === 1) {
-      setPaso(2)
+      irAPaso(2)
       return
     }
     if (!puedeFinalizar) return
@@ -173,10 +178,10 @@ export default function Donar() {
   if (enviado) {
     return (
       <main className="min-h-screen bg-fondo px-4 py-10 font-marca text-tinta">
-        <div className="mx-auto max-w-xl rounded-2xl bg-white p-8 text-center shadow-lg">
-          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto mb-6 h-24 w-auto" />
-          <h1 className="text-3xl font-extrabold italic text-marca">{t('thanks')}</h1>
-          <p className="mt-3 text-lg">{t('thanksText')}</p>
+        <div className="mx-auto max-w-xl rounded-2xl bg-white p-6 text-center shadow-lg sm:p-8">
+          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto mb-6 h-20 w-auto sm:h-24" />
+          <h1 className="text-2xl font-extrabold italic text-marca sm:text-3xl">{t('thanks')}</h1>
+          <p className="mt-3 sm:text-lg">{t('thanksText')}</p>
           <a href="https://casadavid.org" className={`mt-6 inline-block ${botonSecundario}`}>
             {t('visitSite')}
           </a>
@@ -194,7 +199,7 @@ export default function Donar() {
               key={idioma}
               type="button"
               onClick={() => cambiarIdioma(idioma)}
-              className={`rounded-full px-3 py-1 text-sm font-bold uppercase shadow-sm ${
+              className={`rounded-full px-4 py-1.5 text-sm font-bold uppercase shadow-sm ${
                 i18n.language === idioma ? 'bg-marca text-white' : 'bg-white text-marca'
               }`}
             >
@@ -204,12 +209,12 @@ export default function Donar() {
         </div>
 
         <a href="https://casadavid.org" className="block">
-          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto h-24 w-auto" />
+          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto h-16 w-auto rounded-xl sm:h-24" />
         </a>
 
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-lg sm:p-8">
-          <h1 className="text-3xl font-extrabold italic text-marca">{t('title')}</h1>
-          <p className="mb-6 mt-1 text-lg italic text-slate-600">{t('subtitle')}</p>
+        <div className="mt-4 rounded-2xl bg-white p-5 shadow-lg sm:mt-6 sm:p-8">
+          <h1 className="text-2xl font-extrabold italic text-marca sm:text-3xl">{t('title')}</h1>
+          <p className="mb-6 mt-1 italic text-slate-600 sm:text-lg">{t('subtitle')}</p>
 
           <div className="mb-2 flex gap-2" aria-hidden="true">
             {[1, 2].map((numero) => (
@@ -344,12 +349,12 @@ export default function Donar() {
                               </div>
                               <div className="flex items-center justify-between gap-3">
                                 <dt className="text-slate-500">{t('accountNumber')}</dt>
-                                <dd className="font-bold">
-                                  {cuenta.numero_cuenta}
+                                <dd className="flex flex-wrap items-center justify-end gap-2 font-bold">
+                                  <span className="break-all">{cuenta.numero_cuenta}</span>
                                   <button
                                     type="button"
                                     onClick={() => copiar(cuenta.numero_cuenta)}
-                                    className="ml-2 rounded-lg bg-white px-2 py-0.5 text-xs font-bold text-marca shadow-sm"
+                                    className="rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-marca shadow-sm"
                                   >
                                     {copiado ? t('copied') : t('copy')}
                                   </button>
@@ -376,8 +381,16 @@ export default function Donar() {
                             type="file"
                             accept="image/*,.pdf"
                             onChange={(e) => setArchivo(e.target.files[0] ?? null)}
-                            className={`${estiloInput} file:mr-3 file:rounded-lg file:border-0 file:bg-menta file:px-3 file:py-1 file:font-bold file:text-tinta`}
+                            className="peer sr-only"
                           />
+                          <span className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white p-3 peer-focus-visible:ring-2 peer-focus-visible:ring-marca/30">
+                            <span className="shrink-0 rounded-lg bg-menta px-3 py-2 text-sm font-bold">
+                              {t('chooseFile')}
+                            </span>
+                            <span className="min-w-0 truncate text-sm text-slate-600">
+                              {archivo ? archivo.name : t('noFile')}
+                            </span>
+                          </span>
                         </Campo>
                       </div>
                     )}
@@ -406,15 +419,19 @@ export default function Donar() {
               {paso > 1 ? (
                 <button
                   type="button"
-                  onClick={() => setPaso(1)}
-                  className="rounded-xl border-2 border-marca px-6 py-3 font-bold uppercase tracking-wide text-marca"
+                  onClick={() => irAPaso(1)}
+                  className="flex-1 rounded-xl border-2 border-marca px-4 py-3 font-bold uppercase tracking-wide text-marca sm:flex-none sm:px-6"
                 >
                   {t('back')}
                 </button>
               ) : (
-                <span />
+                <span className="hidden sm:block" />
               )}
-              <button type="submit" disabled={(paso === 2 && !puedeFinalizar) || enviando} className={botonPrimario}>
+              <button
+                type="submit"
+                disabled={(paso === 2 && !puedeFinalizar) || enviando}
+                className={`flex-1 sm:flex-none ${botonPrimario}`}
+              >
                 {paso === 1 ? t('next') : enviando ? t('sending') : t('finish')}
               </button>
             </div>
