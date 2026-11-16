@@ -39,6 +39,8 @@
   "copied": "Copiado",
   "transferHint": "Haz tu transferencia o depósito a esta cuenta y luego sube tu comprobante.",
   "uploadReceipt": "Sube tu comprobante (foto o PDF)",
+  "chooseFile": "Elegir archivo",
+  "noFile": "Sin archivo",
   "linkHint": "Irás a una página de pago segura donde puedes pagar con tu tarjeta. Al terminar, regresa aquí y presiona Finalizar.",
   "openPayment": "Abrir página de pago",
   "loading": "Cargando opciones de pago...",

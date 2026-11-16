@@ -39,6 +39,8 @@
   "copied": "Copied",
   "transferHint": "Make your transfer or deposit to this account, then upload your proof of payment.",
   "uploadReceipt": "Upload your proof of payment (photo or PDF)",
+  "chooseFile": "Choose file",
+  "noFile": "No file",
   "linkHint": "You will go to a secure payment page where you can pay with your card. When you finish, come back here and press Finish.",
   "openPayment": "Open payment page",
   "loading": "Loading payment options...",
