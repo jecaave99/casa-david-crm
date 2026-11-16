@@ -4,14 +4,15 @@ function deApi(c) {
   return {
     id: c.id,
     nombre: c.nombre,
-    fuente: c.utm_source ?? '—',
-    medio: c.utm_medium ?? '—',
+    fuente: c.utm_source ?? '',
+    medio: c.utm_medium ?? '',
     codigo: c.utm_campaign,
     activa: Boolean(c.activa),
     donaciones: c.donaciones_count ?? 0,
     confirmadas: c.confirmadas_count ?? 0,
     total: Number(c.donaciones_sum_monto ?? 0),
     totalConfirmado: Number(c.monto_confirmado ?? 0),
+    
   }
 }
 
@@ -26,4 +27,8 @@ export async function crearCampana(datos) {
     body: datos,
   })
   return deApi(respuesta)
+}
+
+export async function actualizarCampana(id, datos) {
+  await apiFetch(`/admin/campanas/${id}`, { method: 'PUT', body: datos })
 }

@@ -7,6 +7,8 @@ import { obtenerDonantes } from './services/donantesService.js'
 import { descargarExcel } from './services/exportService.js'
 import { cambiarEstadoDonacion } from './services/donacionesService.js'
 import { formatoLempiras } from './utils/formato.js'
+import { actualizarDonacion } from './services/donacionesService.js' 
+import EtiquetaEstado from './EtiquetaEstado.jsx' // Importa el componente etiquetaestado para mostrar el estado de la donación en diferentes colores
 
 export default function Donaciones() {
   const [donaciones, setDonaciones] = useState([])
@@ -47,15 +49,21 @@ export default function Donaciones() {
 
   const filas = donacionesFiltradas.map((d) => ({
     id: d.id,
-    celdas: [d.donante, formatoLempiras(d.monto), d.metodo, d.estado, d.fecha, d.estado === 'Pendiente' ? (
+    celdas: [d.donante, formatoLempiras(d.monto), d.metodo, <EtiquetaEstado estado={d.estado} />, d.fecha, d.estado === 'Pendiente' ? (
   <span className="acciones">
-    <button type="button" className="boton" onClick={() => cambiarEstado(d, 'confirmada')}>
-      Confirmar
+  {d.estado === 'Pendiente' && (
+    <>
+      <button type="button" className="boton" onClick={() => cambiarEstado(d, 'confirmada')}>Confirmar</button>
+      <button type="button" className="boton-secundario" onClick={() => cambiarEstado(d, 'rechazada')}>Rechazar</button>
+    </>
+  )}
+  {d.estado !== 'Confirmada' && (
+    <button type="button" className="boton-secundario" onClick={() => { setEditando(d); setMostrarForm(true) }}>
+      Editar
     </button>
-    <button type="button" className="boton-secundario" onClick={() => cambiarEstado(d, 'rechazada')}>
-      Rechazar
-    </button>
-  </span>
+  )}
+  {d.estado === 'Confirmada' && '—'}
+</span>
 ) : '—'],
 
   }))
@@ -77,6 +85,24 @@ export default function Donaciones() {
   } catch (err) {
     alert(err.message || 'No se pudo actualizar la donación.')
   }
+}
+
+const [editando, setEditando] = useState(null) // Estado para almacenar la donación que se está editando
+
+function cerrarForm() {
+  setMostrarForm(false)
+  setEditando(null)
+}
+
+async function guardar(datos) {
+  if (editando) {
+    const actualizada = await actualizarDonacion(editando.id, datos)
+    setDonaciones((anteriores) => anteriores.map((d) => (d.id === actualizada.id ? actualizada : d)))
+  } else {
+    const nueva = await crearDonacion(datos)
+    setDonaciones((anteriores) => [nueva, ...anteriores])
+  }
+  cerrarForm()
 }
   
 
@@ -111,12 +137,13 @@ export default function Donaciones() {
       />
 
       {mostrarForm && (
-        <Modal titulo="Agregar donación" onCerrar={() => setMostrarForm(false)}>
+        <Modal titulo={editando ? 'Editar donación' : 'Agregar donación'} onCerrar={cerrarForm}>
           <FormularioDonacion
              donantes={donantes}
             metodos={metodos}
+            valoresIniciales={editando ?? undefined}
             onGuardar={guardar}
-            onCancelar={() => setMostrarForm(false)}
+            onCancelar={cerrarForm}
           />
         </Modal>
       )}

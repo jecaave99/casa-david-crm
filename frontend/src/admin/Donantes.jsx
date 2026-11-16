@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
-import { obtenerDonantes, crearDonante } from './services/donantesService.js'
+import { obtenerDonantes, crearDonante, actualizarDonante } from './services/donantesService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
@@ -30,17 +30,45 @@ export default function Donantes() {
     setMostrarForm(false)
   }
 
+ const [editando, setEditando] = useState(null) // Estado para almacenar el donante que se esta editando
+
+function cerrarForm() {
+  setMostrarForm(false)
+  setEditando(null)
+}
+
+async function guardar(datos) {
+  if (editando) {
+    await actualizarDonante(editando.id, datos)
+    setDonantes(await obtenerDonantes())
+  } else {
+    const nuevo = await crearDonante(datos)
+    setDonantes((anteriores) => [nuevo, ...anteriores])
+  }
+  cerrarForm()
+}
+
+function abrirEditar(d) {
+  setEditando(d)
+  setMostrarForm(true)
+}
+
   const filas = donantes.map((d) => ({
     id: d.id,
     celdas: [
       d.nombre,
       d.tipo,
       d.correo,
-      d.telefono,
-      d.ciudad,
-      '—', // Acciones: lo haremos más adelante
+      d.telefono || '—',
+      d.ciudad || '—',
+      //'—', // Acciones: lo haremos más adelante
+    <button key="editar" type="button" className="boton-secundario" onClick={() => abrirEditar(d)}>
+      Editar
+    </button>,
     ],
   }))
+  
+
 
   return (
     <>
@@ -55,8 +83,10 @@ export default function Donantes() {
       />
 
       {mostrarForm && (
-        <Modal titulo="Agregar donante" onCerrar={() => setMostrarForm(false)}>
-          <Formulario campos={campos} onGuardar={guardar} onCancelar={() => setMostrarForm(false)} />
+        <Modal titulo={editando ? 'Editar donante' : 'Agregar donante'} onCerrar={cerrarForm}>
+          <Formulario campos={campos} 
+          valoresIniciales={editando ? { ...editando,tipo_persona: editando.tipo_persona } : undefined}
+          onGuardar={guardar} onCancelar={cerrarForm} />
         </Modal>
       )}
     </>

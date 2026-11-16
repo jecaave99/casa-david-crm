@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-export default function FormularioDonacion({ donantes, metodos, onGuardar, onCancelar }) {
+export default function FormularioDonacion({ donantes, metodos, onGuardar, onCancelar, valoresIniciales }) {
   const [datos, setDatos] = useState({
-    donante_id: '',
-    monto: '',
+    donante_id: valoresIniciales ? String(valoresIniciales.donante_id) : '',
+    monto: valoresIniciales ? String(valoresIniciales.monto) : '',
     moneda: 'HNL',
-    metodo_pago_id: '',
-    referencia: '',
+    metodo_pago_id: valoresIniciales?.metodoPagoId ? String(valoresIniciales.metodoPagoId) : '',
+    referencia: valoresIniciales?.referencia ?? '',
   })
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
