@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -14,6 +15,11 @@ Route::get('/ping', function () {
 });
 
 // Login del panel y recepción pública de donaciones.
+Route::post(
+    '/login',
+    [\App\Http\Controllers\Api\AuthController::class, 'login']
+)->middleware('throttle:login');
+
 Route::post(
     '/login',
     [\App\Http\Controllers\Api\AuthController::class, 'login']
