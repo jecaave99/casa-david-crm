@@ -98,6 +98,15 @@ class UsuarioController extends Controller
         if (method_exists($usuario, 'tokens')) {
             $usuario->tokens()->delete();
         }
+        if ($request->user()->id === $usuario->id) {
+        return response()->json([
+            'mensaje' => 'No puedes eliminar tu propio usuario activo.'
+        ], 422);
+    }
+
+    $usuario->delete();
+
+    return response()->json(['mensaje' => 'Usuario eliminado correctamente.']);
 
         $usuario->delete();
 
