@@ -2,29 +2,56 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import FormularioDonacion from './FormularioDonacion.jsx'
+import Icono from './Icono.jsx'
+import { Persona } from './Avatar.jsx'
+import { celda } from './utils/celdas.js'
+import { useAvisos } from './avisos.js'
 import { obtenerDonaciones, crearDonacion, obtenerMetodosPago } from './services/donacionesService.js'
 import { obtenerDonantes } from './services/donantesService.js'
 import { descargarExcel } from './services/exportService.js'
 import { cambiarEstadoDonacion } from './services/donacionesService.js'
 import { formatoLempiras } from './utils/formato.js'
 
+const INSIGNIAS = { Confirmada: 'exito', Pendiente: 'aviso', Rechazada: '' }
+const PESTANAS = [
+  { valor: 'Todos', texto: 'Todas' },
+  { valor: 'Pendiente', texto: 'Pendientes' },
+  { valor: 'Confirmada', texto: 'Confirmadas' },
+  { valor: 'Rechazada', texto: 'Rechazadas' },
+]
+
+function Estado({ valor }) {
+  return <span className={`insignia ${INSIGNIAS[valor] ?? ''}`}>{valor}</span>
+}
+
 export default function Donaciones() {
   const [donaciones, setDonaciones] = useState([])
   const [donantes, setDonantes] = useState([])
   const [metodos, setMetodos] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [estado, setEstado] = useState('Todos')
+  const [campana, setCampana] = useState('Todas')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [detalleId, setDetalleId] = useState(null)
+  const { avisar, confirmar } = useAvisos()
 
   useEffect(() => {
     const cargar = async () => {
-      const [dataDonaciones, dataDonantes, dataMetodos] = await Promise.all([
-        obtenerDonaciones(),
-        obtenerDonantes(),
-        obtenerMetodosPago(),
-      ])
-      setDonaciones(dataDonaciones)
-      setDonantes(dataDonantes)
-      setMetodos(dataMetodos)
+      try {
+        const [dataDonaciones, dataDonantes, dataMetodos] = await Promise.all([
+          obtenerDonaciones(),
+          obtenerDonantes(),
+          obtenerMetodosPago(),
+        ])
+        setDonaciones(dataDonaciones)
+        setDonantes(dataDonantes)
+        setMetodos(dataMetodos)
+      } catch (e) {
+        setError(e.message || 'No se pudieron cargar las donaciones.')
+      } finally {
+        setCargando(false)
+      }
     }
     cargar()
   }, [])
@@ -34,90 +61,142 @@ export default function Donaciones() {
     const nueva = await crearDonacion(datos)
     setDonaciones((anteriores) => [nueva, ...anteriores])
     setMostrarForm(false)
+    avisar('Donación registrada.')
   }
 
-  const [campana, setCampana] = useState('Todas')
+  async function cambiarEstado(donacion, nuevoEstado) { // 'confirmada' o 'rechazada'
+    const confirmando = nuevoEstado === 'confirmada'
+    const aceptado = await confirmar({
+      titulo: confirmando ? 'Confirmar donación' : 'Rechazar donación',
+      mensaje: `¿Seguro que quieres ${confirmando ? 'confirmar' : 'rechazar'} la donación de ${donacion.donante} por ${formatoLempiras(donacion.monto)}?`,
+      textoConfirmar: confirmando ? 'Confirmar donación' : 'Rechazar donación',
+      peligro: !confirmando,
+    })
+    if (!aceptado) return
+
+    try {
+      await cambiarEstadoDonacion(donacion.id, nuevoEstado)
+      setDonaciones((anteriores) =>
+        anteriores.map((d) =>
+          d.id === donacion.id
+            ? { ...d, estado: confirmando ? 'Confirmada' : 'Rechazada' }
+            : d
+        )
+      )
+      avisar(confirmando ? 'Donación confirmada.' : 'Donación rechazada.')
+    } catch (err) {
+      avisar(err.message || 'No se pudo actualizar la donación.', 'error')
+    }
+  }
 
   const campanas = [...new Set(donaciones.map((d) => d.campana).filter(Boolean))]
-  const donacionesFiltradas = donaciones.filter(
-    (d) => 
-      (estado === 'Todos' || d.estado === estado) &&
-    (campana === 'Todas' || d.campana === campana)
-  )
+  const deLaCampana = donaciones.filter((d) => campana === 'Todas' || d.campana === campana)
+  const donacionesFiltradas = deLaCampana.filter((d) => estado === 'Todos' || d.estado === estado)
+  const detalle = donaciones.find((d) => d.id === detalleId)
+
+  function accionesPendiente(d) {
+    return (
+      <>
+        <button type="button" className="boton chico" onClick={() => cambiarEstado(d, 'confirmada')}>
+          Confirmar
+        </button>
+        <button type="button" className="boton-secundario chico" onClick={() => cambiarEstado(d, 'rechazada')}>
+          Rechazar
+        </button>
+      </>
+    )
+  }
 
   const filas = donacionesFiltradas.map((d) => ({
     id: d.id,
-    celdas: [d.donante, formatoLempiras(d.monto), d.metodo, d.estado, d.fecha, d.estado === 'Pendiente' ? (
-  <span className="acciones">
-    <button type="button" className="boton" onClick={() => cambiarEstado(d, 'confirmada')}>
-      Confirmar
-    </button>
-    <button type="button" className="boton-secundario" onClick={() => cambiarEstado(d, 'rechazada')}>
-      Rechazar
-    </button>
-  </span>
-) : '—'],
-
+    celdas: [
+      celda(d.donante, <Persona nombre={d.donante} />),
+      formatoLempiras(d.monto),
+      d.metodo,
+      celda(d.estado, <Estado valor={d.estado} />),
+      d.fecha,
+      <span className="acciones-fila">
+        {d.estado === 'Pendiente' && accionesPendiente(d)}
+        <button type="button" className="boton-icono" title="Ver detalle" aria-label={`Ver detalle de la donación de ${d.donante}`} onClick={() => setDetalleId(d.id)}>
+          <Icono nombre="ver" />
+        </button>
+      </span>,
+    ],
   }))
-
-  async function cambiarEstado(donacion, nuevoEstado) { // 'confirmada' o 'rechazada'
-  const accion = nuevoEstado === 'confirmada' ? 'confirmar' : 'rechazar'
-  const mensaje = `¿Seguro que quieres ${accion} la donación de ${donacion.donante} por ${formatoLempiras(donacion.monto)}?`
-  if (!window.confirm(mensaje)) return
-
-  try {
-    await cambiarEstadoDonacion(donacion.id, nuevoEstado)
-    setDonaciones((anteriores) =>
-      anteriores.map((d) =>
-        d.id === donacion.id
-          ? { ...d, estado: nuevoEstado === 'confirmada' ? 'Confirmada' : 'Rechazada' }
-          : d
-      )
-    )
-  } catch (err) {
-    alert(err.message || 'No se pudo actualizar la donación.')
-  }
-}
-  
 
   return (
     <>
+      {error && (
+        <p className="alerta error" role="alert">
+          <Icono nombre="alerta" />
+          {error}
+        </p>
+      )}
       <TablaVacia
         titulo="Donaciones"
+        descripcion="Confirma o rechaza cada donación después de revisar el pago."
         columnas={['Donante', 'Monto', 'Método', 'Estado', 'Fecha', 'Acciones']}
+        columnasNumericas={[1]}
         mensajeVacio="Aún no hay donaciones registradas."
+        iconoVacio="donaciones"
         textoAgregar="Agregar donación"
         permiteDescargar
+        cargando={cargando}
         columnaFecha={4}
         filas={filas}
         onAgregar={() => setMostrarForm(true)}
         onDescargar={(rango) => descargarExcel('/admin/exportar/donaciones', 'donaciones.xlsx', rango)}
+        pestanas={
+          <div className="pestanas" role="tablist" aria-label="Filtrar por estado">
+            {PESTANAS.map((p) => (
+              <button key={p.valor} type="button" role="tab" aria-selected={estado === p.valor} onClick={() => setEstado(p.valor)}>
+                {p.texto}
+                <span className="cuenta">
+                  {deLaCampana.filter((d) => p.valor === 'Todos' || d.estado === p.valor).length}
+                </span>
+              </button>
+            ))}
+          </div>
+        }
         filtros={
-            <>
-          <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-            <option value="Todos">Todos los estados</option>
-            <option value="Pendiente">Pendiente</option>
-            <option value="Confirmada">Confirmada</option>
-            <option value="Rechazada">Rechazada</option>
-          </select>
-          <select value={campana} onChange={(e) => setCampana(e.target.value)}>
+          <select value={campana} onChange={(e) => setCampana(e.target.value)} aria-label="Filtrar por campaña">
             <option value="Todas">Todas las campañas</option>
             {campanas.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
-         </>
-          }
+        }
       />
 
       {mostrarForm && (
         <Modal titulo="Agregar donación" onCerrar={() => setMostrarForm(false)}>
           <FormularioDonacion
-             donantes={donantes}
+            donantes={donantes}
             metodos={metodos}
             onGuardar={guardar}
             onCancelar={() => setMostrarForm(false)}
           />
+        </Modal>
+      )}
+
+      {detalle && (
+        <Modal titulo="Detalle de la donación" onCerrar={() => setDetalleId(null)}>
+          <div className="detalle-cabecera">
+            <span className="detalle-monto">{formatoLempiras(detalle.monto)}</span>
+            <Estado valor={detalle.estado} />
+          </div>
+          <dl className="detalle">
+            <div><dt>Donante</dt><dd>{detalle.donante}</dd></div>
+            <div><dt>Fecha</dt><dd className="num">{detalle.fecha || '—'}</dd></div>
+            <div><dt>Método de pago</dt><dd>{detalle.metodo}</dd></div>
+            <div><dt>Moneda</dt><dd>{detalle.moneda || '—'}</dd></div>
+            <div><dt>Origen (utm_campaign)</dt><dd>{detalle.origen}</dd></div>
+          </dl>
+          <div className="formulario-pie">
+            {detalle.estado === 'Pendiente' ? accionesPendiente(detalle) : (
+              <button type="button" className="boton-secundario" onClick={() => setDetalleId(null)}>Cerrar</button>
+            )}
+          </div>
         </Modal>
       )}
     </>

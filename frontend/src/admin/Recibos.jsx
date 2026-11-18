@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
+import Icono from './Icono.jsx'
+import { celda } from './utils/celdas.js'
 import {
   obtenerRecibos,
   generarRecibo,
@@ -58,47 +60,48 @@ export default function Recibos() {
     }
   }
 
-  const filas = recibos.map((recibo) => ({
-    id: recibo.id,
-    celdas: [
-      recibo.numero,
-      recibo.fecha,
-      recibo.donante,
-      recibo.documento,
-      `${recibo.moneda} ${recibo.monto.toFixed(2)}`,
-      <button
-        key={recibo.id}
-        type="button"
-        className="boton-secundario"
-        disabled={
-          generandoId === recibo.id ||
-          descargandoId === recibo.id
-        }
-        onClick={() => gestionarPDF(recibo)}
-      >
-        {generandoId === recibo.id
-          ? 'Generando PDF...'
-          : descargandoId === recibo.id
-            ? 'Descargando...'
-            : recibo.pdfDisponible
-              ? 'Descargar PDF'
-              : 'Generar y descargar PDF'}
-      </button>,
-    ],
-  }))
+  const filas = recibos.map((recibo) => {
+    const ocupado = generandoId === recibo.id || descargandoId === recibo.id
+    return {
+      id: recibo.id,
+      celdas: [
+        celda(recibo.numero, <span className="con-icono num"><Icono nombre="recibos" tamano={18} />{recibo.numero}</span>),
+        recibo.fecha,
+        recibo.donante,
+        recibo.documento,
+        `${recibo.moneda} ${recibo.monto.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        <button
+          key={recibo.id}
+          type="button"
+          className="boton-secundario chico"
+          disabled={ocupado}
+          onClick={() => gestionarPDF(recibo)}
+        >
+          {ocupado ? <span className="girador" aria-hidden="true" /> : <Icono nombre="descargar" tamano={14} />}
+          {generandoId === recibo.id
+            ? 'Generando PDF...'
+            : descargandoId === recibo.id
+              ? 'Descargando...'
+              : recibo.pdfDisponible
+                ? 'Descargar PDF'
+                : 'Generar y descargar PDF'}
+        </button>,
+      ],
+    }
+  })
 
   return (
-    <section>
-      {cargando && <p>Cargando recibos...</p>}
-
+    <>
       {error && (
-        <p role="alert" style={{ color: 'red', marginBottom: '12px' }}>
+        <p className="alerta error" role="alert">
+          <Icono nombre="alerta" />
           {error}
         </p>
       )}
 
       <TablaVacia
         titulo="Recibos"
+        descripcion="Recibos de donación emitidos. El PDF se genera la primera vez que se descarga."
         columnas={[
           'Número',
           'Fecha',
@@ -107,10 +110,13 @@ export default function Recibos() {
           'Valor',
           'Acciones',
         ]}
+        columnasNumericas={[4]}
         mensajeVacio="Aún no hay recibos generados."
+        iconoVacio="recibos"
+        cargando={cargando}
         filas={filas}
         columnaFecha={1}
       />
-    </section>
+    </>
   )
 }
