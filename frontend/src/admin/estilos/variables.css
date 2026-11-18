@@ -1,0 +1,119 @@
+/* Colores y medidas del panel.
+   El tema oscuro se activa con <html data-tema="oscuro"> (ver tema.js) */
+:root {
+  /* Superficies */
+  --fondo: #f5f8fa;
+  --superficie: #ffffff;
+  --elevado: #f1f5f8;
+  --borde: #e2e8ec;
+  --regla: #edf1f4;
+  --control: #c9d2d9;
+
+  /* Texto */
+  --texto: #14242e;
+  --tenue: #4f5e68;
+  --sutil: #64717a;
+
+  /* Azul de la marca */
+  --acento: #3e8dba;
+  --acento-fuerte: #2b6f97;
+  --acento-tinta: #1d4f6d;
+  --acento-50: #eef6fa;
+  --acento-100: #dcebf4;
+  --acento-200: #bcd9ea;
+  --primario: #2b6f97;
+  --primario-hover: #235d80;
+  --primario-tinta: #ffffff;
+  --enlace: #2b6f97;
+  --foco: rgb(62 141 186 / 0.35);
+
+  /* Verde de la marca y colores de estado */
+  --menta: #5fc58f;
+  --positivo: #1f7a4f;
+  --exito-fondo: #e0f5e9;
+  --exito-tinta: #0f4a2e;
+  --aviso: #c9701a;
+  --aviso-fondo: #fff3e0;
+  --aviso-tinta: #8a4b0b;
+  --negativo: #c4242a;
+  --peligro-fondo: #ffedea;
+  --peligro-tinta: #831c1e;
+  --neutro-fondo: #edf1f4;
+  --neutro-tinta: #3d4a53;
+  --neutro-marca: #8a969e;
+
+  /* Gráficas */
+  --grafica: #3e8dba;
+  --grafica-suave: #bcd9ea;
+  --grilla: #e4e9ed;
+
+  /* Sombras (menús, modales y avisos) */
+  --sombra-flotante: 0 8px 28px rgb(20 36 46 / 0.14), 0 1px 3px rgb(20 36 46 / 0.08);
+  --velo: rgb(20 36 46 / 0.45);
+
+  /* Fondo del login */
+  --acceso-1: #2f7099;
+  --acceso-2: #3e8dba;
+  --acceso-3: #018fbd;
+
+  /* Medidas */
+  --radio: 10px;
+  --radio-control: 8px;
+  --radio-chip: 999px;
+  --espacio: 16px;
+  --relleno-tarjeta: 20px;
+  --alto-control: 36px;
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-marca: "Jost", "Inter", sans-serif;
+  --transicion: 0.15s ease;
+}
+
+:root[data-tema="oscuro"] {
+  --fondo: #0f1418;
+  --superficie: #171d22;
+  --elevado: #1e252b;
+  --borde: #273038;
+  --regla: #20282f;
+  --control: #3b4650;
+
+  --texto: #f1f4f6;
+  --tenue: #b5bfc7;
+  --sutil: #909ba4;
+
+  --acento: #5aa9d6;
+  --acento-fuerte: #7cbde3;
+  --acento-tinta: #b4daf1;
+  --acento-50: #15222b;
+  --acento-100: #1a2f3d;
+  --acento-200: #25485e;
+  --primario: #5aa9d6;
+  --primario-hover: #74b8df;
+  --primario-tinta: #071b27;
+  --enlace: #7cbde3;
+  --foco: rgb(90 169 214 / 0.45);
+
+  --menta: #5fc58f;
+  --positivo: #5fcf99;
+  --exito-fondo: #14291f;
+  --exito-tinta: #7ad9a9;
+  --aviso: #e39a4a;
+  --aviso-fondo: #2d2214;
+  --aviso-tinta: #ecb66c;
+  --negativo: #f0747b;
+  --peligro-fondo: #2e1a1c;
+  --peligro-tinta: #f39aa0;
+  --neutro-fondo: #222a31;
+  --neutro-tinta: #c3ccd3;
+  --neutro-marca: #6f7b85;
+
+  --grafica: #5aa9d6;
+  --grafica-suave: #25485e;
+  --grilla: #262f37;
+
+  --acceso-1: #0c1c26;
+  --acceso-2: #12303f;
+  --acceso-3: #0d3d52;
+
+  --sombra-flotante: 0 12px 32px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --velo: rgb(0 0 0 / 0.6);
+}
