@@ -9,20 +9,16 @@ import { useAvisos } from './avisos.js'
 import { obtenerDonaciones, crearDonacion, obtenerMetodosPago } from './services/donacionesService.js'
 import { obtenerDonantes } from './services/donantesService.js'
 import { descargarExcel } from './services/exportService.js'
-import { cambiarEstadoDonacion } from './services/donacionesService.js'
+import { cambiarEstadoDonacion, actualizarDonacion } from './services/donacionesService.js'
 import { formatoLempiras } from './utils/formato.js'
+import EtiquetaEstado from './EtiquetaEstado.jsx'
 
-const INSIGNIAS = { Confirmada: 'exito', Pendiente: 'aviso', Rechazada: '' }
 const PESTANAS = [
   { valor: 'Todos', texto: 'Todas' },
   { valor: 'Pendiente', texto: 'Pendientes' },
   { valor: 'Confirmada', texto: 'Confirmadas' },
   { valor: 'Rechazada', texto: 'Rechazadas' },
 ]
-
-function Estado({ valor }) {
-  return <span className={`insignia ${INSIGNIAS[valor] ?? ''}`}>{valor}</span>
-}
 
 export default function Donaciones() {
   const [donaciones, setDonaciones] = useState([])
@@ -33,6 +29,7 @@ export default function Donaciones() {
   const [estado, setEstado] = useState('Todos')
   const [campana, setCampana] = useState('Todas')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [editando, setEditando] = useState(null) // donación que se está editando
   const [detalleId, setDetalleId] = useState(null)
   const { avisar, confirmar } = useAvisos()
 
@@ -56,12 +53,29 @@ export default function Donaciones() {
     cargar()
   }, [])
 
+  function cerrarForm() {
+    setMostrarForm(false)
+    setEditando(null)
+  }
+
+  function abrirEditar(donacion) {
+    setDetalleId(null)
+    setEditando(donacion)
+    setMostrarForm(true)
+  }
+
   async function guardar(datos) {
     // Si falla, el error sube al formulario, que lo muestra
-    const nueva = await crearDonacion(datos)
-    setDonaciones((anteriores) => [nueva, ...anteriores])
-    setMostrarForm(false)
-    avisar('Donación registrada.')
+    if (editando) {
+      const actualizada = await actualizarDonacion(editando.id, datos)
+      setDonaciones((anteriores) => anteriores.map((d) => (d.id === actualizada.id ? actualizada : d)))
+      avisar('Donación actualizada.')
+    } else {
+      const nueva = await crearDonacion(datos)
+      setDonaciones((anteriores) => [nueva, ...anteriores])
+      avisar('Donación registrada.')
+    }
+    cerrarForm()
   }
 
   async function cambiarEstado(donacion, nuevoEstado) { // 'confirmada' o 'rechazada'
@@ -103,6 +117,9 @@ export default function Donaciones() {
         <button type="button" className="boton-secundario chico" onClick={() => cambiarEstado(d, 'rechazada')}>
           Rechazar
         </button>
+        <button type="button" className="boton-icono" title="Editar" aria-label={`Editar la donación de ${d.donante}`} onClick={() => abrirEditar(d)}>
+          <Icono nombre="editar" />
+        </button>
       </>
     )
   }
@@ -113,7 +130,7 @@ export default function Donaciones() {
       celda(d.donante, <Persona nombre={d.donante} />),
       formatoLempiras(d.monto),
       d.metodo,
-      celda(d.estado, <Estado valor={d.estado} />),
+      celda(d.estado, <EtiquetaEstado estado={d.estado} />),
       d.fecha,
       <span className="acciones-fila">
         {d.estado === 'Pendiente' && accionesPendiente(d)}
@@ -169,12 +186,13 @@ export default function Donaciones() {
       />
 
       {mostrarForm && (
-        <Modal titulo="Agregar donación" onCerrar={() => setMostrarForm(false)}>
+        <Modal titulo={editando ? 'Editar donación' : 'Agregar donación'} onCerrar={cerrarForm}>
           <FormularioDonacion
             donantes={donantes}
             metodos={metodos}
+            valoresIniciales={editando ?? undefined}
             onGuardar={guardar}
-            onCancelar={() => setMostrarForm(false)}
+            onCancelar={cerrarForm}
           />
         </Modal>
       )}
@@ -183,7 +201,7 @@ export default function Donaciones() {
         <Modal titulo="Detalle de la donación" onCerrar={() => setDetalleId(null)}>
           <div className="detalle-cabecera">
             <span className="detalle-monto">{formatoLempiras(detalle.monto)}</span>
-            <Estado valor={detalle.estado} />
+            <EtiquetaEstado estado={detalle.estado} />
           </div>
           <dl className="detalle">
             <div><dt>Donante</dt><dd>{detalle.donante}</dd></div>

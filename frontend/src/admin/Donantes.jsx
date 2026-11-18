@@ -6,7 +6,7 @@ import Icono from './Icono.jsx'
 import { Persona } from './Avatar.jsx'
 import { celda } from './utils/celdas.js'
 import { useAvisos } from './avisos.js'
-import { obtenerDonantes, crearDonante } from './services/donantesService.js'
+import { obtenerDonantes, crearDonante, actualizarDonante } from './services/donantesService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
@@ -22,6 +22,7 @@ export default function Donantes() {
   const [error, setError] = useState('')
   const [tipo, setTipo] = useState('Todos')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [editando, setEditando] = useState(null) // donante que se está editando
   const { avisar } = useAvisos()
 
   useEffect(() => {
@@ -38,11 +39,27 @@ export default function Donantes() {
     fetchData()
   }, [])
 
-  async function guardar(datos) {
-    const nuevo = await crearDonante(datos)
-    setDonantes((anteriores) => [...anteriores, nuevo])
+  function cerrarForm() {
     setMostrarForm(false)
-    avisar(`Se registró a ${nuevo.nombre}.`)
+    setEditando(null)
+  }
+
+  function abrirEditar(d) {
+    setEditando(d)
+    setMostrarForm(true)
+  }
+
+  async function guardar(datos) {
+    if (editando) {
+      await actualizarDonante(editando.id, datos)
+      setDonantes(await obtenerDonantes())
+      avisar('Donante actualizado.')
+    } else {
+      const nuevo = await crearDonante(datos)
+      setDonantes((anteriores) => [nuevo, ...anteriores])
+      avisar(`Se registró a ${nuevo.nombre}.`)
+    }
+    cerrarForm()
   }
 
   const filas = donantes
@@ -52,9 +69,12 @@ export default function Donantes() {
       celdas: [
         celda(`${d.nombre} ${d.correo}`, <Persona nombre={d.nombre} detalle={d.correo} />),
         celda(d.tipo, <span className={`insignia sin-punto ${d.tipo === 'Empresa' ? 'info' : ''}`}>{d.tipo}</span>),
-        d.telefono,
-        d.ciudad,
+        d.telefono || '—',
+        d.ciudad || '—',
         d.donaciones,
+        <button type="button" className="boton-icono" title="Editar" aria-label={`Editar a ${d.nombre}`} onClick={() => abrirEditar(d)}>
+          <Icono nombre="editar" />
+        </button>,
       ],
     }))
 
@@ -69,7 +89,7 @@ export default function Donantes() {
       <TablaVacia
         titulo="Donantes"
         descripcion="Personas y empresas que han donado o están registradas para hacerlo."
-        columnas={['Donante', 'Tipo', 'Teléfono', 'Ciudad', 'Donaciones']}
+        columnas={['Donante', 'Tipo', 'Teléfono', 'Ciudad', 'Donaciones', 'Acciones']}
         columnasNumericas={[4]}
         mensajeVacio="Aún no hay donantes registrados."
         iconoVacio="donantes"
@@ -88,8 +108,13 @@ export default function Donantes() {
       />
 
       {mostrarForm && (
-        <Modal titulo="Agregar donante" onCerrar={() => setMostrarForm(false)}>
-          <Formulario campos={campos} onGuardar={guardar} onCancelar={() => setMostrarForm(false)} />
+        <Modal titulo={editando ? 'Editar donante' : 'Agregar donante'} onCerrar={cerrarForm}>
+          <Formulario
+            campos={campos}
+            valoresIniciales={editando ? { ...editando, tipo_persona: editando.tipo } : undefined}
+            onGuardar={guardar}
+            onCancelar={cerrarForm}
+          />
         </Modal>
       )}
     </>

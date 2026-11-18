@@ -3,7 +3,7 @@ import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
 import Icono from './Icono.jsx'
 import { useAvisos } from './avisos.js'
-import { obtenerCampanas, crearCampana } from './services/campanasService.js'
+import { obtenerCampanas, crearCampana, actualizarCampana } from './services/campanasService.js'
 import { formatoLempiras } from './utils/formato.js'
 
 const campos = [
@@ -20,6 +20,7 @@ export default function Campanas() {
   const [error, setError] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [editando, setEditando] = useState(null) // campaña que se está editando
   const { avisar } = useAvisos()
 
   useEffect(() => {
@@ -29,11 +30,26 @@ export default function Campanas() {
       .finally(() => setCargando(false))
   }, [])
 
-  async function guardar(datos) {
-    const nueva = await crearCampana(datos)
-    setCampanas((anteriores) => [...anteriores, nueva])
+  function cerrarForm() {
     setMostrarForm(false)
-    avisar(`Se creó la campaña ${nueva.nombre}.`)
+    setEditando(null)
+  }
+
+  function abrirEditar(c) {
+    setEditando(c)
+    setMostrarForm(true)
+  }
+
+  async function guardar(datos) {
+    if (editando) {
+      await actualizarCampana(editando.id, datos)
+    } else {
+      await crearCampana(datos)
+    }
+    // La API no devuelve los conteos al crear/editar, así que recargamos la lista
+    setCampanas(await obtenerCampanas())
+    avisar(editando ? 'Campaña actualizada.' : `Se creó la campaña ${datos.nombre}.`)
+    cerrarForm()
   }
 
   const texto = busqueda.trim().toLowerCase()
@@ -49,10 +65,6 @@ export default function Campanas() {
           <p className="descripcion">Cada campaña identifica de qué enlace llegan las donaciones.</p>
         </div>
         <div className="acciones">
-          <button type="button" className="boton-secundario">
-            <Icono nombre="descargar" />
-            Descargar
-          </button>
           <button type="button" className="boton" onClick={() => setMostrarForm(true)}>
             <Icono nombre="mas" />
             Agregar campaña
@@ -115,11 +127,16 @@ export default function Campanas() {
               <article key={c.id} className="panel campana">
                 <div className="campana-cabecera">
                   <h2>{c.nombre}</h2>
-                  <span className={`insignia ${c.activa ? 'exito' : ''}`}>{c.activa ? 'Activa' : 'Inactiva'}</span>
+                  <span className="acciones-fila">
+                    <span className={`insignia ${c.activa ? 'exito' : ''}`}>{c.activa ? 'Activa' : 'Inactiva'}</span>
+                    <button type="button" className="boton-icono" title="Editar" aria-label={`Editar ${c.nombre}`} onClick={() => abrirEditar(c)}>
+                      <Icono nombre="editar" />
+                    </button>
+                  </span>
                 </div>
                 <div className="campana-utm">
-                  <span className="insignia sin-punto" title="Fuente (utm_source)">{c.fuente}</span>
-                  <span className="insignia sin-punto" title="Medio (utm_medium)">{c.medio}</span>
+                  {c.fuente && <span className="insignia sin-punto" title="Fuente (utm_source)">{c.fuente}</span>}
+                  {c.medio && <span className="insignia sin-punto" title="Medio (utm_medium)">{c.medio}</span>}
                   {c.codigo && <span className="insignia sin-punto info" title="Código (utm_campaign)">{c.codigo}</span>}
                 </div>
                 <dl className="campana-cifras">
@@ -154,8 +171,22 @@ export default function Campanas() {
       )}
 
       {mostrarForm && (
-        <Modal titulo="Agregar campaña" onCerrar={() => setMostrarForm(false)}>
-          <Formulario campos={campos} onGuardar={guardar} onCancelar={() => setMostrarForm(false)} />
+        <Modal titulo={editando ? 'Editar campaña' : 'Agregar campaña'} onCerrar={cerrarForm}>
+          <Formulario
+            campos={campos}
+            valoresIniciales={
+              editando
+                ? {
+                    nombre: editando.nombre,
+                    utm_source: editando.fuente,
+                    utm_medium: editando.medio,
+                    utm_campaign: editando.codigo,
+                  }
+                : undefined
+            }
+            onGuardar={guardar}
+            onCancelar={cerrarForm}
+          />
         </Modal>
       )}
     </section>

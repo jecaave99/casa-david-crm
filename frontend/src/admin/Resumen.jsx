@@ -4,6 +4,7 @@ import { obtenerDonaciones } from './services/donacionesService.js'
 import { obtenerCampanas } from './services/campanasService.js'
 import { Persona } from './Avatar.jsx'
 import Icono from './Icono.jsx'
+import EtiquetaEstado from './EtiquetaEstado.jsx'
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 const L = (n) => 'L ' + n.toLocaleString('es-HN', { maximumFractionDigits: 2 })
@@ -16,11 +17,10 @@ const PERIODOS = [
 ]
 
 const ESTADOS = [
-  { nombre: 'Confirmada', plural: 'Confirmadas', clase: 'estado-confirmada', insignia: 'exito' },
-  { nombre: 'Pendiente', plural: 'Pendientes', clase: 'estado-pendiente', insignia: 'aviso' },
-  { nombre: 'Rechazada', plural: 'Rechazadas', clase: 'estado-rechazada', insignia: '' },
+  { nombre: 'Confirmada', plural: 'Confirmadas', clase: 'estado-confirmada' },
+  { nombre: 'Pendiente', plural: 'Pendientes', clase: 'estado-pendiente' },
+  { nombre: 'Rechazada', plural: 'Rechazadas', clase: 'estado-rechazada' },
 ]
-const insigniaDe = (estado) => ESTADOS.find((e) => e.nombre === estado)?.insignia ?? ''
 
 // Clave "YYYY-MM-DD" con la hora local (evita desfases por zona horaria)
 const claveDia = (fecha) =>
@@ -471,7 +471,7 @@ export default function Resumen() {
                   <Persona nombre={d.donante} detalle={`${formatoFecha(d.fecha)} · ${d.origen}`} />
                   <span className="lado">
                     <span className="monto">{L(d.monto)}</span>
-                    <span className={`insignia ${insigniaDe(d.estado)}`}>{d.estado}</span>
+                    <EtiquetaEstado estado={d.estado} />
                   </span>
                 </li>
               ))}
