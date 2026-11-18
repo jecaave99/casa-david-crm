@@ -3,24 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
-const estiloInput =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-tinta outline-none focus:border-marca focus:ring-2 focus:ring-marca/30'
-const botonPrimario =
-  'rounded-xl bg-marca px-4 py-3 font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-marca-oscuro disabled:cursor-not-allowed disabled:opacity-50 sm:px-6'
-const botonSecundario =
-  'rounded-xl bg-menta px-6 py-3 font-bold uppercase tracking-wide text-tinta shadow-md transition hover:bg-menta-oscuro'
-
-const clasesForma = (activa) =>
-  `rounded-xl border-2 p-4 text-left font-bold transition ${
-    activa
-      ? 'border-marca bg-marca/10 text-marca'
-      : 'border-slate-200 bg-white text-tinta hover:border-marca'
-  }`
-
 function Campo({ etiqueta, children }) {
   return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium text-tinta">{etiqueta}</span>
+    <label className="campo">
+      <span>{etiqueta}</span>
       {children}
     </label>
   )
@@ -177,12 +163,12 @@ export default function Donar() {
 
   if (enviado) {
     return (
-      <main className="min-h-screen bg-fondo px-4 py-10 font-marca text-tinta">
-        <div className="mx-auto max-w-xl rounded-2xl bg-white p-6 text-center shadow-lg sm:p-8">
-          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto mb-6 h-20 w-auto sm:h-24" />
-          <h1 className="text-2xl font-extrabold italic text-marca sm:text-3xl">{t('thanks')}</h1>
-          <p className="mt-3 sm:text-lg">{t('thanksText')}</p>
-          <a href="https://casadavid.org" className={`mt-6 inline-block ${botonSecundario}`}>
+      <main className="donar">
+        <div className="donar-columna donar-tarjeta centrada">
+          <span className="donar-logo"><img src="/logo.jpg" alt="Casa David Honduras" /></span>
+          <h1>{t('thanks')}</h1>
+          <p className="donar-subtitulo">{t('thanksText')}</p>
+          <a href="https://casadavid.org" className="boton verde">
             {t('visitSite')}
           </a>
         </div>
@@ -191,67 +177,64 @@ export default function Donar() {
   }
 
   return (
-    <main className="min-h-screen bg-fondo px-4 py-8 font-marca text-tinta">
-      <div className="mx-auto max-w-xl">
-        <div className="mb-4 flex justify-end gap-2">
-          {['en', 'es'].map((idioma) => (
-            <button
-              key={idioma}
-              type="button"
-              onClick={() => cambiarIdioma(idioma)}
-              className={`rounded-full px-4 py-1.5 text-sm font-bold uppercase shadow-sm ${
-                i18n.language === idioma ? 'bg-marca text-white' : 'bg-white text-marca'
-              }`}
-            >
-              {idioma}
-            </button>
-          ))}
-        </div>
-
-        <a href="https://casadavid.org" className="block">
-          <img src="/logo.jpg" alt="Casa David Honduras" className="mx-auto h-16 w-auto rounded-xl sm:h-24" />
-        </a>
-
-        <div className="mt-4 rounded-2xl bg-white p-5 shadow-lg sm:mt-6 sm:p-8">
-          <h1 className="text-2xl font-extrabold italic text-marca sm:text-3xl">{t('title')}</h1>
-          <p className="mb-6 mt-1 italic text-slate-600 sm:text-lg">{t('subtitle')}</p>
-
-          <div className="mb-2 flex gap-2" aria-hidden="true">
-            {[1, 2].map((numero) => (
-              <div
-                key={numero}
-                className={`h-2 flex-1 rounded-full ${numero <= paso ? 'bg-marca' : 'bg-slate-200'}`}
-              />
+    <main className="donar">
+      <div className="donar-columna">
+        <div className="donar-idiomas">
+          <div className="segmentado" role="group" aria-label="Language / Idioma">
+            {['en', 'es'].map((idioma) => (
+              <button
+                key={idioma}
+                type="button"
+                onClick={() => cambiarIdioma(idioma)}
+                aria-pressed={i18n.language === idioma}
+              >
+                {idioma}
+              </button>
             ))}
           </div>
-          <p className="mb-5 text-sm font-medium text-slate-500">
+        </div>
+
+        <a href="https://casadavid.org" className="donar-logo">
+          <img src="/logo.jpg" alt="Casa David Honduras" />
+        </a>
+
+        <div className="donar-tarjeta">
+          <h1>{t('title')}</h1>
+          <p className="donar-subtitulo">{t('subtitle')}</p>
+
+          <div className="donar-pasos" aria-hidden="true">
+            {[1, 2].map((numero) => (
+              <div key={numero} className={numero <= paso ? 'hecho' : undefined} />
+            ))}
+          </div>
+          <p className="donar-paso">
             {paso} / 2 · {t('step' + paso)}
           </p>
 
           <form onSubmit={alEnviar}>
             {paso === 1 && (
-              <div className="space-y-4">
+              <div className="donar-bloque">
                 <Campo etiqueta={t('personType')}>
-                  <select name="tipo_persona" value={datos.tipo_persona} onChange={cambiar} className={estiloInput}>
+                  <select name="tipo_persona" value={datos.tipo_persona} onChange={cambiar}>
                     <option value="particular">{t('individual')}</option>
                     <option value="empresa">{t('company')}</option>
                   </select>
                 </Campo>
                 <Campo etiqueta={t('name')}>
-                  <input name="nombre" required maxLength={100} value={datos.nombre} onChange={cambiar} className={estiloInput} />
+                  <input name="nombre" required maxLength={100} value={datos.nombre} onChange={cambiar} />
                 </Campo>
                 <Campo etiqueta={t('email')}>
-                  <input name="correo" type="email" required value={datos.correo} onChange={cambiar} className={estiloInput} />
+                  <input name="correo" type="email" required value={datos.correo} onChange={cambiar} />
                 </Campo>
                 <Campo etiqueta={t('phone')}>
-                  <input name="telefono" type="tel" inputMode="numeric" maxLength={15} value={datos.telefono} onChange={cambiar} className={estiloInput} />
+                  <input name="telefono" type="tel" inputMode="numeric" maxLength={15} value={datos.telefono} onChange={cambiar} />
                 </Campo>
                 <Campo etiqueta={t('city')}>
-                  <input name="ciudad" value={datos.ciudad} onChange={cambiar} className={estiloInput} />
+                  <input name="ciudad" value={datos.ciudad} onChange={cambiar} />
                 </Campo>
 
-                <div className="grid grid-cols-3 items-end gap-3">
-                  <div className="col-span-2">
+                <div className="donar-monto">
+                  <div>
                     <Campo etiqueta={t('amount')}>
                       <input
                         name="monto"
@@ -259,29 +242,28 @@ export default function Donar() {
                         required
                         value={datos.monto}
                         onChange={cambiar}
-                        className={estiloInput}
+                       
                       />
                     </Campo>
                   </div>
-                  <div className="flex items-end pb-2.5 text-lg font-bold text-marca">L (HNL)</div>
+                  <div className="donar-moneda">L (HNL)</div>
                 </div>
 
-                <label className="flex items-start gap-3 rounded-xl bg-fondo p-3">
+                <label className="campo campo-check">
                   <input
                     type="checkbox"
                     name="solicita_recibo"
                     checked={datos.solicita_recibo}
                     onChange={cambiar}
-                    className="mt-1 h-5 w-5 accent-marca"
                   />
-                  <span className="text-sm">{t('wantReceipt')}</span>
+                  <span>{t('wantReceipt')}</span>
                 </label>
 
                 {datos.solicita_recibo && (
-                  <div className="space-y-4 rounded-xl border-2 border-menta p-4">
-                    <p className="text-sm text-slate-600">{t('receiptHint')}</p>
+                  <div className="donar-recibo">
+                    <p className="donar-nota">{t('receiptHint')}</p>
                     <Campo etiqueta={t('documentType')}>
-                      <select name="tipo_documento" value={datos.tipo_documento} onChange={cambiar} className={estiloInput}>
+                      <select name="tipo_documento" value={datos.tipo_documento} onChange={cambiar}>
                         <option value="identidad">{t('docId')}</option>
                         <option value="rtn">{t('docTax')}</option>
                         <option value="pasaporte">{t('docPassport')}</option>
@@ -289,10 +271,10 @@ export default function Donar() {
                       </select>
                     </Campo>
                     <Campo etiqueta={t('documentNumber')}>
-                      <input name="numero_documento" required value={datos.numero_documento} onChange={cambiar} className={estiloInput} />
+                      <input name="numero_documento" required value={datos.numero_documento} onChange={cambiar} />
                     </Campo>
                     <Campo etiqueta={t('address')}>
-                      <input name="direccion" value={datos.direccion} onChange={cambiar} className={estiloInput} />
+                      <input name="direccion" value={datos.direccion} onChange={cambiar} />
                     </Campo>
                   </div>
                 )}
@@ -300,32 +282,32 @@ export default function Donar() {
             )}
 
             {paso === 2 && (
-              <div className="space-y-4">
-                {cargando && <p className="text-slate-600">{t('loading')}</p>}
+              <div className="donar-bloque">
+                {cargando && <p className="donar-nota" role="status">{t('loading')}</p>}
                 {errorMetodos && (
-                  <p className="rounded-xl bg-red-50 p-3 text-red-700">{t('noMethods')}</p>
+                  <p className="alerta error" role="alert">{t('noMethods')}</p>
                 )}
 
                 {!cargando && !errorMetodos && (
                   <>
-                    <p className="font-medium">{t('howToDonate')}</p>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <p className="donar-pregunta">{t('howToDonate')}</p>
+                    <div className="donar-formas">
                       {transferencias.length > 0 && (
-                        <button type="button" onClick={() => setForma('transferencia')} className={clasesForma(forma === 'transferencia')}>
+                        <button type="button" onClick={() => setForma('transferencia')} className="donar-forma" aria-pressed={forma === 'transferencia'}>
                           {t('transfer')}
                         </button>
                       )}
                       {enlace && (
-                        <button type="button" onClick={() => setForma('link')} className={clasesForma(forma === 'link')}>
+                        <button type="button" onClick={() => setForma('link')} className="donar-forma" aria-pressed={forma === 'link'}>
                           {t('paymentLink')}
                         </button>
                       )}
                     </div>
 
                     {forma === 'transferencia' && (
-                      <div className="space-y-4">
+                      <div className="donar-bloque">
                         <Campo etiqueta={t('chooseBank')}>
-                          <select value={cuentaId} onChange={(e) => setCuentaId(e.target.value)} required className={estiloInput}>
+                          <select value={cuentaId} onChange={(e) => setCuentaId(e.target.value)} required>
                             <option value="">{t('selectPlaceholder')}</option>
                             {transferencias.map((m) => (
                               <option key={m.id} value={m.id}>
@@ -337,42 +319,42 @@ export default function Donar() {
                         </Campo>
 
                         {cuenta && (
-                          <div className="rounded-xl bg-fondo p-4">
-                            <dl className="space-y-2 text-sm">
-                              <div className="flex justify-between gap-3">
-                                <dt className="text-slate-500">{t('bank')}</dt>
-                                <dd className="font-bold">{cuenta.banco}</dd>
+                          <div className="donar-caja">
+                            <dl className="detalle">
+                              <div>
+                                <dt>{t('bank')}</dt>
+                                <dd>{cuenta.banco}</dd>
                               </div>
-                              <div className="flex justify-between gap-3">
-                                <dt className="text-slate-500">{t('holder')}</dt>
-                                <dd className="text-right font-bold">{cuenta.titular}</dd>
+                              <div>
+                                <dt>{t('holder')}</dt>
+                                <dd>{cuenta.titular}</dd>
                               </div>
-                              <div className="flex items-center justify-between gap-3">
-                                <dt className="text-slate-500">{t('accountNumber')}</dt>
-                                <dd className="flex flex-wrap items-center justify-end gap-2 font-bold">
-                                  <span className="break-all">{cuenta.numero_cuenta}</span>
+                              <div>
+                                <dt>{t('accountNumber')}</dt>
+                                <dd>
+                                  <span className="num">{cuenta.numero_cuenta}</span>
                                   <button
                                     type="button"
                                     onClick={() => copiar(cuenta.numero_cuenta)}
-                                    className="rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-marca shadow-sm"
+                                    className="boton-secundario chico"
                                   >
                                     {copiado ? t('copied') : t('copy')}
                                   </button>
                                 </dd>
                               </div>
                               {cuenta.tipo_cuenta && (
-                                <div className="flex justify-between gap-3">
-                                  <dt className="text-slate-500">{t('accountTypeLabel')}</dt>
-                                  <dd className="font-bold">{t('accountType.' + cuenta.tipo_cuenta)}</dd>
+                                <div>
+                                  <dt>{t('accountTypeLabel')}</dt>
+                                  <dd>{t('accountType.' + cuenta.tipo_cuenta)}</dd>
                                 </div>
                               )}
                             </dl>
                             {cuenta.moneda !== datos.moneda && (
-                              <p className="mt-3 text-sm font-medium text-marca-oscuro">
+                              <p className="donar-nota destacada">
                                 {t('currencyNote', { currency: cuenta.moneda })}
                               </p>
                             )}
-                            <p className="mt-3 text-sm text-slate-600">{t('transferHint')}</p>
+                            <p className="donar-nota" style={{ marginTop: 12 }}>{t('transferHint')}</p>
                           </div>
                         )}
 
@@ -383,26 +365,22 @@ export default function Donar() {
                             onChange={(e) => setArchivo(e.target.files[0] ?? null)}
                             className="peer sr-only"
                           />
-                          <span className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white p-3 peer-focus-visible:ring-2 peer-focus-visible:ring-marca/30">
-                            <span className="shrink-0 rounded-lg bg-menta px-3 py-2 text-sm font-bold">
-                              {t('chooseFile')}
-                            </span>
-                            <span className="min-w-0 truncate text-sm text-slate-600">
-                              {archivo ? archivo.name : t('noFile')}
-                            </span>
+                          <span className="donar-archivo peer-focus-visible:ring-2 peer-focus-visible:ring-marca/40">
+                            <strong>{t('chooseFile')}</strong>
+                            <span>{archivo ? archivo.name : t('noFile')}</span>
                           </span>
                         </Campo>
                       </div>
                     )}
 
                     {forma === 'link' && enlace && (
-                      <div className="space-y-4 rounded-xl bg-fondo p-4">
-                        <p className="text-sm text-slate-600">{t('linkHint')}</p>
+                      <div className="donar-caja donar-bloque">
+                        <p className="donar-nota">{t('linkHint')}</p>
                         <a
                           href={enlace.url_pago}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`inline-block ${botonSecundario}`}
+                          className="boton verde"
                         >
                           {t('openPayment')}
                         </a>
@@ -413,14 +391,14 @@ export default function Donar() {
               </div>
             )}
 
-            {errorEnvio && <p className="mt-4 text-sm font-medium text-red-600">{errorEnvio}</p>}
+            {errorEnvio && <p className="alerta error" role="alert">{errorEnvio}</p>}
 
-            <div className="mt-8 flex justify-between gap-3">
+            <div className="donar-pie">
               {paso > 1 ? (
                 <button
                   type="button"
                   onClick={() => irAPaso(1)}
-                  className="flex-1 rounded-xl border-2 border-marca px-4 py-3 font-bold uppercase tracking-wide text-marca sm:flex-none sm:px-6"
+                  className="boton-secundario"
                 >
                   {t('back')}
                 </button>
@@ -430,7 +408,7 @@ export default function Donar() {
               <button
                 type="submit"
                 disabled={(paso === 2 && !puedeFinalizar) || enviando}
-                className={`flex-1 sm:flex-none ${botonPrimario}`}
+                className="boton"
               >
                 {paso === 1 ? t('next') : enviando ? t('sending') : t('finish')}
               </button>

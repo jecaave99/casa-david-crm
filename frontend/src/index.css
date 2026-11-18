@@ -3,6 +3,7 @@
 /* Estilos del panel y de la página de donación */
 @import "./admin/estilos/variables.css" layer(components);
 @import "./admin/estilos/panel.css" layer(components);
+@import "./landing/donar.css" layer(components);
 
 @theme {
   --color-marca: #3e8dba;
