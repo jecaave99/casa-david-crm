@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
+import Icono from './Icono.jsx'
+import { Persona } from './Avatar.jsx'
+import { celda } from './utils/celdas.js'
+import { useAvisos } from './avisos.js'
 import {
   listarUsuarios,
   crearUsuario,
@@ -32,6 +36,8 @@ function formatoFecha(fecha) {
 export default function Usuarios() {
   const [usuarios, setUsuarios] = useState([])
   const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(true)
+  const { avisar, confirmar } = useAvisos()
   // null = cerrado, 'nuevo' = agregar, o el usuario que se está editando
   const [formulario, setFormulario] = useState(null)
   const yo = usuarioActual()
@@ -40,6 +46,7 @@ export default function Usuarios() {
     listarUsuarios()
       .then(setUsuarios)
       .catch((e) => setError(e.message))
+      .finally(() => setCargando(false))
   }, [])
 
   async function guardar(datos) {
@@ -51,16 +58,24 @@ export default function Usuarios() {
       setUsuarios((anteriores) => anteriores.map((u) => (u.id === editado.id ? editado : u)))
     }
     setFormulario(null)
+    avisar('Usuario guardado.')
   }
 
   async function eliminar(usuario) {
-    if (!window.confirm(`¿Eliminar a "${usuario.name}"? Ya no podrá entrar al panel.`)) return
+    const aceptado = await confirmar({
+      titulo: 'Eliminar usuario',
+      mensaje: `¿Eliminar a "${usuario.name}"? Ya no podrá entrar al panel.`,
+      textoConfirmar: 'Eliminar',
+      peligro: true,
+    })
+    if (!aceptado) return
     try {
       await eliminarUsuario(usuario.id)
       setUsuarios((anteriores) => anteriores.filter((u) => u.id !== usuario.id))
+      avisar('Usuario eliminado.')
     } catch (e) {
       // no deja borrar al último admin ni a uno mismo
-      alert(e.message)
+      avisar(e.message, 'error')
     }
   }
 
@@ -69,24 +84,21 @@ export default function Usuarios() {
     return {
       id: u.id,
       celdas: [
-        esYo ? `${u.name} (tú)` : u.name,
-        u.email,
-        u.rolTexto,
+        celda(
+          `${u.name} ${u.email}`,
+          <Persona nombre={u.name} detalle={u.email}>
+            {esYo && <span className="insignia sin-punto" style={{ marginLeft: 8 }}>Tú</span>}
+          </Persona>
+        ),
+        celda(u.rolTexto, <span className={`insignia sin-punto ${u.rol === 'admin' ? 'info' : 'exito'}`}>{u.rolTexto}</span>),
         formatoFecha(u.created_at),
         <div className="acciones-fila">
-          <button type="button" className="boton-icono" title="Editar" aria-label="Editar" onClick={() => setFormulario(u)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-            </svg>
+          <button type="button" className="boton-icono" title="Editar" aria-label={`Editar a ${u.name}`} onClick={() => setFormulario(u)}>
+            <Icono nombre="editar" />
           </button>
           {!esYo && (
-            <button type="button" className="boton-icono peligro" title="Eliminar" aria-label="Eliminar" onClick={() => eliminar(u)}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18" />
-                <path d="M8 6V4h8v2" />
-                <path d="M19 6l-1 14H6L5 6" />
-              </svg>
+            <button type="button" className="boton-icono peligro" title="Eliminar" aria-label={`Eliminar a ${u.name}`} onClick={() => eliminar(u)}>
+              <Icono nombre="eliminar" />
             </button>
           )}
         </div>,
@@ -96,10 +108,18 @@ export default function Usuarios() {
 
   return (
     <>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="alerta error" role="alert">
+          <Icono nombre="alerta" />
+          {error}
+        </p>
+      )}
       <TablaVacia
         titulo="Usuarios"
-        columnas={['Nombre', 'Correo', 'Rol', 'Fecha de alta', 'Acciones']}
+        descripcion="Personas que pueden entrar al panel. Marketing no ve métodos de pago, usuarios ni datos de la fundación."
+        columnas={['Usuario', 'Rol', 'Fecha de alta', 'Acciones']}
+        iconoVacio="usuarios"
+        cargando={cargando}
         mensajeVacio="Aún no hay usuarios registrados."
         textoAgregar="Agregar usuario"
         filas={filas}
