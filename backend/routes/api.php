@@ -74,12 +74,17 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
 
 // Donaciones del panel.
 Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
+    Route::get(
+        'donaciones/{donacion}/comprobante',
+        [\App\Http\Controllers\Api\DonacionController::class, 'comprobante'] // Ruta para obtener el comprobante de una donación  
+    );
     Route::apiResource(
         'donaciones',
         \App\Http\Controllers\Api\DonacionController::class
     )->parameters([
         'donaciones' => 'donacion'
     ]);
+
 });
 
 // Usuarios administradores del panel.
