@@ -31,7 +31,7 @@ export async function apiFetch(ruta, { method = 'GET', body } = {}) {
 
  
 }
-// Función para obtener un blob (archivo) desde la API
+// Función para obtener un blob (archivo) desde la API y manejar errores de sesión y de solicitud
 export async function apiBlob(ruta) {
   const token = localStorage.getItem('token')
   const respuesta = await fetch(`/api${ruta}`, {

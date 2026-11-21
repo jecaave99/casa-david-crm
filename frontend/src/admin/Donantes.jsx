@@ -66,6 +66,10 @@ function abrirEditar(d) {
     <button key="editar" type="button" className="boton-secundario" onClick={() => abrirEditar(d)}>
       Editar
     </button>,
+    <span key="acc" className="acciones">
+  <Link to={`/admin/donantes/${d.id}`} className="boton-secundario">Ver expediente</Link>
+  <button type="button" className="boton-secundario" onClick={() => abrirEditar(d)}>Editar</button>
+</span>,
     ],
   }))
   

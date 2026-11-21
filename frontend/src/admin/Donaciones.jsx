@@ -18,21 +18,33 @@ export default function Donaciones() {
   const [metodos, setMetodos] = useState([])
   const [estado, setEstado] = useState('Todos')
   const [mostrarForm, setMostrarForm] = useState(false)
-  const [verComprobante, setVerComprobante] = useState(null)
+  const [verComprobante, setVerComprobante] = useState(null) // Estado para almacenar la donación cuyo comprobante se está visualizando
+  const [campana, setCampana] = useState('Todas')
+  const [editando, setEditando] = useState(null) // Estado para almacenar la donación que se está editando
+  const [error, setError] = useState('')
 
   useEffect(() => {
     const cargar = async () => {
-      const [dataDonaciones, dataDonantes, dataMetodos] = await Promise.all([
-        obtenerDonaciones(),
-        obtenerDonantes(),
-        obtenerMetodosPago(),
-      ])
+      try { 
+        const [dataDonaciones, dataDonantes, dataMetodos] = await Promise.all([
+          obtenerDonaciones(),
+          obtenerDonantes(),
+          obtenerMetodosPago(),
+        ])
       setDonaciones(dataDonaciones)
       setDonantes(dataDonantes)
       setMetodos(dataMetodos)
-    }
+    } catch {
+        setError('No se pudieron cargar las donaciones.')
+      }
+       }
     cargar()
   }, [])
+
+  function cerrarForm() {
+  setMostrarForm(false)
+  setEditando(null)
+}
 
   async function guardar(datos) {
     // Si falla, el error sube al formulario, que lo muestra
@@ -41,7 +53,6 @@ export default function Donaciones() {
     setMostrarForm(false)
   }
 
-  const [campana, setCampana] = useState('Todas')
 
   const campanas = [...new Set(donaciones.map((d) => d.campana).filter(Boolean))]
   const donacionesFiltradas = donaciones.filter(
@@ -96,12 +107,7 @@ export default function Donaciones() {
   }
 }
 
-const [editando, setEditando] = useState(null) // Estado para almacenar la donación que se está editando
 
-function cerrarForm() {
-  setMostrarForm(false)
-  setEditando(null)
-}
 
 async function guardar(datos) {
   if (editando) {
@@ -147,9 +153,6 @@ async function guardar(datos) {
 
       {mostrarForm && (
         <Modal titulo={editando ? 'Editar donación' : 'Agregar donación'} onCerrar={cerrarForm}> 
-        {verComprobante && (
-          <VisorComprobante donacion={verComprobante} onCerrar={() => setVerComprobante(null)} />
-        )}
           <FormularioDonacion
              donantes={donantes}
             metodos={metodos}
@@ -160,6 +163,9 @@ async function guardar(datos) {
         </Modal>
         
       )}
+       {verComprobante && (
+          <VisorComprobante donacion={verComprobante} onCerrar={() => setVerComprobante(null)} />
+        )}
     </>
   )
 }
