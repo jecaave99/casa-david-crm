@@ -9,6 +9,8 @@ import { cambiarEstadoDonacion } from './services/donacionesService.js'
 import { formatoLempiras } from './utils/formato.js'
 import { actualizarDonacion } from './services/donacionesService.js' 
 import EtiquetaEstado from './EtiquetaEstado.jsx' // Importa el componente etiquetaestado para mostrar el estado de la donación en diferentes colores
+import VisorComprobante from './VisorComprobante.jsx'
+
 
 export default function Donaciones() {
   const [donaciones, setDonaciones] = useState([])
@@ -16,6 +18,7 @@ export default function Donaciones() {
   const [metodos, setMetodos] = useState([])
   const [estado, setEstado] = useState('Todos')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [verComprobante, setVerComprobante] = useState(null)
 
   useEffect(() => {
     const cargar = async () => {
@@ -51,6 +54,12 @@ export default function Donaciones() {
     id: d.id,
     celdas: [d.donante, formatoLempiras(d.monto), d.metodo, <EtiquetaEstado estado={d.estado} />, d.fecha, d.estado === 'Pendiente' ? (
   <span className="acciones">
+    {d.tieneComprobante && ( // Muestra el botón solo si hay comprobante  
+  <button type="button" className="boton-secundario" onClick={() => setVerComprobante(d)}>
+    Ver comprobante
+  </button>
+
+)}
   {d.estado === 'Pendiente' && (
     <>
       <button type="button" className="boton" onClick={() => cambiarEstado(d, 'confirmada')}>Confirmar</button>
@@ -137,7 +146,10 @@ async function guardar(datos) {
       />
 
       {mostrarForm && (
-        <Modal titulo={editando ? 'Editar donación' : 'Agregar donación'} onCerrar={cerrarForm}>
+        <Modal titulo={editando ? 'Editar donación' : 'Agregar donación'} onCerrar={cerrarForm}> 
+        {verComprobante && (
+          <VisorComprobante donacion={verComprobante} onCerrar={() => setVerComprobante(null)} />
+        )}
           <FormularioDonacion
              donantes={donantes}
             metodos={metodos}
@@ -146,6 +158,7 @@ async function guardar(datos) {
             onCancelar={cerrarForm}
           />
         </Modal>
+        
       )}
     </>
   )

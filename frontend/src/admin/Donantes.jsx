@@ -3,6 +3,7 @@ import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
 import { obtenerDonantes, crearDonante, actualizarDonante } from './services/donantesService.js'
+import { Link } from 'react-router-dom'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },

@@ -10,6 +10,7 @@ import MetodosPago from './admin/MetodosPago.jsx'
 import Recibos from './admin/Recibos.jsx'
 import Usuarios from './admin/Usuarios.jsx'
 import RutaProtegida from './admin/RutaProtegida.jsx'
+import ExpedienteDonante from './admin/ExpedienteDonante.jsx'
 
 
 function App() {
@@ -28,6 +29,8 @@ function App() {
         <Route path="metodos-pago" element={<MetodosPago />} />
         <Route path="recibos" element={<Recibos />} />
         <Route path="usuarios" element={<Usuarios />} />
+        <Route path="donantes" element={<Donantes />} />
+        <Route path="donantes/:id" element={<ExpedienteDonante />} /> //ruta para ver el expediente de un donante
       </Route>
       </Route>
     </Routes>

@@ -28,4 +28,29 @@ export async function apiFetch(ruta, { method = 'GET', body } = {}) {
   }
 
   return datos
+
+ 
+}
+// Función para obtener un blob (archivo) desde la API
+export async function apiBlob(ruta) {
+  const token = localStorage.getItem('token')
+  const respuesta = await fetch(`/api${ruta}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+
+  if (respuesta.status === 401) {
+    localStorage.removeItem('token')
+    window.location.href = '/admin/login'
+    throw new Error('Sesión expirada')
+  }
+  if (!respuesta.ok) {
+    const error = new Error(
+      respuesta.status === 404
+        ? 'Esta donación no tiene comprobante.'
+        : 'No se pudo cargar el comprobante.'
+    )
+    error.status = respuesta.status
+    throw error
+  }
+  return respuesta.blob()
 }
