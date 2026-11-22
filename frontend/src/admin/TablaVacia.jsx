@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Icono from './Icono.jsx'
 import { contenidoDe, valorDe } from './utils/celdas.js'
 
@@ -39,6 +39,9 @@ export default function TablaVacia({
       (!rango.desde || fecha >= rango.desde) && (!rango.hasta || fecha <= rango.hasta)
     return coincideTexto && dentroDelRango
   })
+   useEffect(() => {
+  setPagina(1)
+  }, [filas.length, filasFiltradas.length]) //Resetear la página actual a 1 si cambian las filas o las filas filtradas
 
   // Paginación: los datos ya están cargados, solo se muestran de 10 en 10
   const totalPaginas = Math.max(1, Math.ceil(filasFiltradas.length / POR_PAGINA))
@@ -50,6 +53,7 @@ export default function TablaVacia({
   const tieneAcciones = columnas[ultima] === 'Acciones'
   const claseColumna = (i) =>
     columnasNumericas.includes(i) ? 'num' : tieneAcciones && i === ultima ? 'acciones-col' : undefined
+
 
   return (
     <section>
@@ -200,12 +204,13 @@ export default function TablaVacia({
               </button>
               <span>Página {paginaActual} de {totalPaginas}</span>
               <button type="button" className="boton-icono" aria-label="Página siguiente" title="Página siguiente" disabled={paginaActual === totalPaginas} onClick={() => setPagina(paginaActual + 1)}>
-                <Icono nombre="derecha" />
+                <Icono nombre="derecha" /> 
               </button>
             </nav>
           )}
         </div>
       )}
     </section>
+    
   )
 }
