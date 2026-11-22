@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -14,6 +16,11 @@ Route::get('/ping', function () {
 });
 
 // Login del panel y recepción pública de donaciones.
+Route::post(
+    '/login',
+    [\App\Http\Controllers\Api\AuthController::class, 'login']
+)->middleware('throttle:login');
+
 Route::post(
     '/login',
     [\App\Http\Controllers\Api\AuthController::class, 'login']
@@ -77,6 +84,7 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     )->parameters([
         'donaciones' => 'donacion'
     ]);
+
 });
 
 // Usuarios administradores del panel.
@@ -149,4 +157,11 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
         'recibos/{id}/descargar',
         [\App\Http\Controllers\Api\ReciboController::class, 'descargar']
     );
+    // Rutas protegidas para cualquier usuario autenticado
+    Route::middleware('auth:sanctum')->group(function () {
+        // Módulo exclusivo para Administradores
+        Route::middleware('rol:admin')->prefix('admin')->group(function () {
+            Route::apiResource('usuarios', UsuarioController::class);
+        });
+    });
 });

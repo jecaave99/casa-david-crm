@@ -1,0 +1,81 @@
+/* Página de donación. Usa los colores de admin/estilos/variables.css */
+.donar {
+  min-height: 100vh;
+  padding: 32px 16px 48px;
+  font-family: var(--fuente);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-tema="oscuro"] .donar { color-scheme: dark; }
+.donar :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.donar-columna { max-width: 36rem; margin-inline: auto; }
+.donar-idiomas { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.donar-idiomas button { min-width: 44px; min-height: 32px; text-transform: uppercase; font-weight: 600; }
+.donar-logo { display: grid; place-items: center; width: fit-content; margin-inline: auto; padding: 6px; border-radius: 16px; background: #fff; border: 1px solid var(--borde); }
+.donar-logo img { display: block; height: 80px; width: auto; border-radius: 10px; }
+.donar-tarjeta { margin-top: 24px; padding: 32px; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
+.donar-tarjeta.centrada { margin-top: 0; text-align: center; }
+.donar-tarjeta.centrada .donar-logo { margin-bottom: 24px; }
+.donar h1 { margin: 0; font-family: var(--fuente-marca); font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: var(--texto); }
+.donar-subtitulo { margin: 6px 0 24px; font-size: 16px; color: var(--tenue); }
+.donar-pasos { display: flex; gap: 8px; margin-bottom: 8px; }
+.donar-pasos div { flex: 1; height: 6px; border-radius: 3px; background: var(--acento-100); }
+.donar-pasos div.hecho { background: var(--acento); }
+.donar-paso { margin: 0 0 20px; font-size: 13px; font-weight: 500; color: var(--sutil); font-variant-numeric: tabular-nums; }
+.donar-bloque { display: flex; flex-direction: column; gap: 16px; }
+.donar .campo { margin-bottom: 0; }
+/* 16px evita que el celular haga zoom al enfocar un campo */
+.donar .campo input,
+.donar .campo select { min-height: 44px; font-size: 16px; }
+.donar-monto { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: 12px; }
+.donar-moneda { padding-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--acento-fuerte); }
+.donar .campo-check { align-items: flex-start; margin: 0; }
+.donar .campo-check input { flex: none; width: 18px; height: 18px; min-height: 18px; margin-top: 2px; }
+.donar-recibo { display: flex; flex-direction: column; gap: 16px; padding: 16px; border: 1px solid var(--menta); border-radius: var(--radio); }
+.donar-nota { margin: 0; font-size: 14px; color: var(--tenue); }
+.donar-nota.destacada { margin-top: 12px; font-weight: 500; color: var(--acento-fuerte); }
+.donar-pregunta { margin: 0; font-weight: 600; }
+.donar-formas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.donar-forma {
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px solid var(--control);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transicion), background-color var(--transicion), color var(--transicion);
+}
+.donar-forma:hover { border-color: var(--acento); }
+.donar-forma[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-100); color: var(--acento-tinta); box-shadow: 0 0 0 1px var(--acento); }
+.donar-caja { padding: 16px; border-radius: var(--radio); background: var(--elevado); }
+.donar-caja .detalle { padding: 0; background: transparent; font-size: 14px; }
+.donar-caja .detalle div { align-items: center; }
+.donar-caja .detalle dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; font-weight: 600; }
+.donar-archivo { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px dashed var(--control); border-radius: var(--radio-control); background: var(--superficie); cursor: pointer; }
+.donar-archivo strong { flex: none; padding: 8px 12px; border-radius: 6px; background: var(--acento-100); color: var(--acento-tinta); font-size: 14px; font-weight: 600; }
+.donar-archivo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--tenue); }
+.donar .boton,
+.donar .boton-secundario { min-height: 46px; padding: 0 22px; font-size: 15px; }
+.donar .boton-secundario.chico { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.boton.verde { border-color: var(--menta); background: var(--menta); color: #0b3a24; }
+.boton.verde:hover { border-color: #4fb37e; background: #4fb37e; }
+.donar-pie { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.donar .alerta { margin: 16px 0 0; }
+
+@media (max-width: 640px) {
+  .donar { padding: 20px 14px 32px; }
+  .donar-logo img { height: 60px; }
+  .donar-tarjeta { margin-top: 16px; padding: 20px; }
+  .donar h1 { font-size: 24px; }
+  .donar-pie > * { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .donar * { transition-duration: 0.01ms !important; }
+}

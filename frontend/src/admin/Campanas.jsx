@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
+import Icono from './Icono.jsx'
+import { useAvisos } from './avisos.js'
 import { obtenerCampanas, crearCampana, actualizarCampana } from './services/campanasService.js'
 import { formatoLempiras } from './utils/formato.js'
 
@@ -14,27 +15,31 @@ const campos = [
 ]
 
 export default function Campanas() {
-  // HOY: solo se guardan en memoria; MAÑANA: irán a la API
   const [campanas, setCampanas] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
+  const [busqueda, setBusqueda] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
-  const [editando, setEditando] = useState(null) // Estado para almacenar la campaña que se está editando
-  const [error, setError] = useState('') // Estado para almacenar errores
+  const [editando, setEditando] = useState(null) // campaña que se está editando
+  const { avisar } = useAvisos()
 
   useEffect(() => {
     obtenerCampanas()
-    .then(setCampanas)
-    .catch(() => setError('No se pudieron cargar las campañas.'))
+      .then(setCampanas)
+      .catch(() => setError('No se pudieron cargar las campañas.'))
+      .finally(() => setCargando(false))
   }, [])
 
-  function cerrarForm(){
+  function cerrarForm() {
     setMostrarForm(false)
     setEditando(null)
   }
 
-  function abrirEditar(c){
+  function abrirEditar(c) {
     setEditando(c)
     setMostrarForm(true)
   }
+
   async function guardar(datos) {
     if (editando) {
       await actualizarCampana(editando.id, datos)
@@ -43,38 +48,127 @@ export default function Campanas() {
     }
     // La API no devuelve los conteos al crear/editar, así que recargamos la lista
     setCampanas(await obtenerCampanas())
+    avisar(editando ? 'Campaña actualizada.' : `Se creó la campaña ${datos.nombre}.`)
     cerrarForm()
   }
 
-  const filas = campanas.map((c) => ({
-    id: c.id,
-    celdas: [c.nombre,
-      c.fuente || '—',
-      c.medio || '—',
-      c.donaciones,
-      formatoLempiras(c.total),
-      c.confirmadas,
-      <button key="editar" type="button" className="boton-secundario" onClick={() => abrirEditar(c)}>
-        Editar
-      </button>,
-      ],
-  }))
-
- 
+  const texto = busqueda.trim().toLowerCase()
+  const visibles = campanas.filter((c) =>
+    [c.nombre, c.fuente, c.medio, c.codigo].some((v) => String(v ?? '').toLowerCase().includes(texto))
+  )
 
   return (
-    <>
-      {error && <p className="error">{error}</p>}
+    <section>
+      <div className="encabezado">
+        <div>
+          <h1>Campañas</h1>
+          <p className="descripcion">Cada campaña identifica de qué enlace llegan las donaciones.</p>
+        </div>
+        <div className="acciones">
+          <button type="button" className="boton" onClick={() => setMostrarForm(true)}>
+            <Icono nombre="mas" />
+            Agregar campaña
+          </button>
+        </div>
+      </div>
 
-      <TablaVacia
-        titulo="Campañas"
-        columnas={['Nombre', 'Fuente', 'Medio', 'Donaciones', 'Total', 'Confirmadas', 'Acciones']}
-        mensajeVacio="Aún no hay campañas creadas."
-        textoAgregar="Agregar campaña"
-    
-        filas={filas}
-        onAgregar={() => setMostrarForm(true)}
-      />
+      {error && (
+        <p className="alerta error" role="alert">
+          <Icono nombre="alerta" />
+          {error}
+        </p>
+      )}
+
+      <div className="barra">
+        <label className="buscador">
+          <span className="solo-lectores">Buscar en campañas</span>
+          <Icono nombre="buscar" />
+          <input type="search" placeholder="Buscar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+        </label>
+      </div>
+
+      {cargando ? (
+        <div className="rejilla-campanas" aria-hidden="true">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="panel campana">
+              <span className="esqueleto" style={{ width: 180, height: 16 }} />
+              <span className="esqueleto" style={{ width: 220 }} />
+              <span className="esqueleto" style={{ height: 44 }} />
+              <span className="esqueleto" style={{ height: 6 }} />
+            </div>
+          ))}
+        </div>
+      ) : visibles.length === 0 ? (
+        <div className="panel">
+          <div className="estado-vacio">
+            <Icono nombre={campanas.length === 0 ? 'campanas' : 'buscar'} tamano={28} />
+            {campanas.length === 0 ? (
+              <>
+                <strong>Aún no hay campañas creadas.</strong>
+                <p>Crea una campaña para saber de qué enlace llega cada donación.</p>
+                <button type="button" className="boton-secundario" onClick={() => setMostrarForm(true)}>
+                  <Icono nombre="mas" />
+                  Agregar campaña
+                </button>
+              </>
+            ) : (
+              <>
+                <strong>No se encontraron resultados.</strong>
+                <p>Prueba con otra búsqueda.</p>
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="rejilla-campanas">
+          {visibles.map((c) => {
+            const avance = c.donaciones > 0 ? (c.confirmadas / c.donaciones) * 100 : 0
+            return (
+              <article key={c.id} className="panel campana">
+                <div className="campana-cabecera">
+                  <h2>{c.nombre}</h2>
+                  <span className="acciones-fila">
+                    <span className={`insignia ${c.activa ? 'exito' : ''}`}>{c.activa ? 'Activa' : 'Inactiva'}</span>
+                    <button type="button" className="boton-icono" title="Editar" aria-label={`Editar ${c.nombre}`} onClick={() => abrirEditar(c)}>
+                      <Icono nombre="editar" />
+                    </button>
+                  </span>
+                </div>
+                <div className="campana-utm">
+                  {c.fuente && <span className="insignia sin-punto" title="Fuente (utm_source)">{c.fuente}</span>}
+                  {c.medio && <span className="insignia sin-punto" title="Medio (utm_medium)">{c.medio}</span>}
+                  {c.codigo && <span className="insignia sin-punto info" title="Código (utm_campaign)">{c.codigo}</span>}
+                </div>
+                <dl className="campana-cifras">
+                  <div>
+                    <dt>Total recibido</dt>
+                    <dd>{formatoLempiras(c.total)}</dd>
+                  </div>
+                  <div>
+                    <dt>Donaciones</dt>
+                    <dd>{c.donaciones}</dd>
+                  </div>
+                </dl>
+                <div>
+                  <div className="progreso" role="img" aria-label={`${c.confirmadas} de ${c.donaciones} donaciones confirmadas`}>
+                    <div style={{ width: `${avance}%` }} />
+                  </div>
+                  <div className="progreso-texto">
+                    <span>{c.confirmadas} de {c.donaciones} confirmadas</span>
+                    <span>{Math.round(avance)}%</span>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
+
+      {!cargando && campanas.length > 0 && (
+        <div className="tabla-pie">
+          <span>{visibles.length} de {campanas.length} campañas</span>
+        </div>
+      )}
 
       {mostrarForm && (
         <Modal titulo={editando ? 'Editar campaña' : 'Agregar campaña'} onCerrar={cerrarForm}>
@@ -95,6 +189,6 @@ export default function Campanas() {
           />
         </Modal>
       )}
-    </>
+    </section>
   )
 }

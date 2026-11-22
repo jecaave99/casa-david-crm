@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Donacion;
 use App\Services\ReciboService;
+use App\Mail\DonacionConfirmadaMail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -144,6 +147,8 @@ class DonacionController extends Controller
                 ], 409);
             }
 
+            $yaEstabaConfirmada = $donacion->estado === 'confirmada';
+
             if ($datos['estado'] === 'confirmada') {
                 $donacion->update([
                     'estado' => 'confirmada',
@@ -153,6 +158,16 @@ class DonacionController extends Controller
 
                 // Crear el recibo o recuperar el existente.
                 $recibo = $reciboService->crear($donacion);
+
+                // Avisar al donante solo la primera vez que se confirma.
+                if (! $yaEstabaConfirmada && $recibo->donante_correo) {
+                    try {
+                        Mail::to($recibo->donante_correo)
+                            ->send(new DonacionConfirmadaMail($recibo));
+                    } catch (\Throwable $e) {
+                        Log::warning('No se pudo enviar el correo de confirmación: ' . $e->getMessage());
+                    }
+                }
             } else {
                 $donacion->update([
                     'estado' => 'rechazada',

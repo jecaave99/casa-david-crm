@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import Icono from './Icono.jsx'
 
 export default function FormularioDonacion({ donantes, metodos, onGuardar, onCancelar, valoresIniciales }) {
   const [datos, setDatos] = useState({
-    donante_id: valoresIniciales ? String(valoresIniciales.donante_id) : '',
+    donante_id: valoresIniciales ? String(valoresIniciales.donante_id ?? valoresIniciales.donanteId) : '',
     monto: valoresIniciales ? String(valoresIniciales.monto) : '',
     moneda: 'HNL',
     metodo_pago_id: valoresIniciales?.metodoPagoId ? String(valoresIniciales.metodoPagoId) : '',
@@ -58,21 +59,21 @@ export default function FormularioDonacion({ donantes, metodos, onGuardar, onCan
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="campo">
-        <label htmlFor="donante_id">Donante</label>
+      <div className={`campo${errores.donante_id ? ' con-error' : ''}`}>
+        <label htmlFor="donante_id">Donante<span className="obligatorio" title="Obligatorio" aria-hidden="true">*</span></label>
         <select id="donante_id" name="donante_id" value={datos.donante_id} onChange={handleChange}>
           <option value="">Selecciona...</option>
           {donantes.map((d) => (
             <option key={d.id} value={d.id}>{d.nombre}</option>
           ))}
         </select>
-        {errores.donante_id && <span className="error">{errores.donante_id}</span>}
+        {errores.donante_id && <span className="error"><Icono nombre="alerta" tamano={14} />{errores.donante_id}</span>}
       </div>
 
-      <div className="campo">
-        <label htmlFor="monto">Monto</label>
+      <div className={`campo${errores.monto ? ' con-error' : ''}`}>
+        <label htmlFor="monto">Monto<span className="obligatorio" title="Obligatorio" aria-hidden="true">*</span></label>
         <input id="monto" name="monto" type="number" min="0" step="0.01" value={datos.monto} onChange={handleChange} />
-        {errores.monto && <span className="error">{errores.monto}</span>}
+        {errores.monto && <span className="error"><Icono nombre="alerta" tamano={14} />{errores.monto}</span>}
       </div>
 
     
@@ -85,20 +86,26 @@ export default function FormularioDonacion({ donantes, metodos, onGuardar, onCan
             <option key={m.id} value={m.id}>{m.nombre}</option>
           ))}
         </select>
-        {errores.metodo_pago_id && <span className="error">{errores.metodo_pago_id}</span>}
+        {errores.metodo_pago_id && <span className="error"><Icono nombre="alerta" tamano={14} />{errores.metodo_pago_id}</span>}
       </div>
 
       <div className="campo">
         <label htmlFor="referencia">Referencia (opcional)</label>
         <input id="referencia" name="referencia" type="text" value={datos.referencia} onChange={handleChange} />
-        {errores.referencia && <span className="error">{errores.referencia}</span>}
+        {errores.referencia && <span className="error"><Icono nombre="alerta" tamano={14} />{errores.referencia}</span>}
       </div>
 
-      {errorGeneral && <p className="error">{errorGeneral}</p>}
+      {errorGeneral && (
+        <p className="alerta error" role="alert">
+          <Icono nombre="alerta" />
+          {errorGeneral}
+        </p>
+      )}
 
-      <div className="acciones">
-        <button type="button" className="boton-secundario" onClick={onCancelar}>Cancelar</button>
+      <div className="formulario-pie">
+        <button type="button" className="boton-secundario" onClick={onCancelar} disabled={guardando}>Cancelar</button>
         <button type="submit" className="boton" disabled={guardando}>
+          {guardando && <span className="girador" aria-hidden="true" />}
           {guardando ? 'Guardando...' : 'Guardar'}
         </button>
       </div>

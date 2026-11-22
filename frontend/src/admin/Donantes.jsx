@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
+import Icono from './Icono.jsx'
+import { Persona } from './Avatar.jsx'
+import { celda } from './utils/celdas.js'
+import { useAvisos } from './avisos.js'
 import { obtenerDonantes, crearDonante, actualizarDonante } from './services/donantesService.js'
-import { Link } from 'react-router-dom'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
@@ -15,83 +19,114 @@ const campos = [
 
 export default function Donantes() {
   const [donantes, setDonantes] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
+  const [tipo, setTipo] = useState('Todos')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [editando, setEditando] = useState(null)
+  const { avisar } = useAvisos()
 
   useEffect(() => {
     const fetchData = async () => {
-      const data = await obtenerDonantes()
-      setDonantes(data)
+      try {
+        const data = await obtenerDonantes()
+        setDonantes(data)
+      } catch (e) {
+        setError(e.message || 'No se pudieron cargar los donantes.')
+      } finally {
+        setCargando(false)
+      }
     }
     fetchData()
   }, [])
 
-  async function guardar(datos) {
-    const nuevo = await crearDonante(datos)
-    setDonantes((anteriores) => [...anteriores, nuevo])
+  function cerrarForm() {
     setMostrarForm(false)
+    setEditando(null)
   }
 
- const [editando, setEditando] = useState(null) // Estado para almacenar el donante que se esta editando
-
-function cerrarForm() {
-  setMostrarForm(false)
-  setEditando(null)
-}
-
-async function guardar(datos) {
-  if (editando) {
-    await actualizarDonante(editando.id, datos)
-    setDonantes(await obtenerDonantes())
-  } else {
-    const nuevo = await crearDonante(datos)
-    setDonantes((anteriores) => [nuevo, ...anteriores])
+  function abrirEditar(d) {
+    setEditando(d)
+    setMostrarForm(true)
   }
-  cerrarForm()
-}
 
-function abrirEditar(d) {
-  setEditando(d)
-  setMostrarForm(true)
-}
+  async function guardar(datos) {
+    if (editando) {
+      await actualizarDonante(editando.id, datos)
+      setDonantes(await obtenerDonantes())
+      avisar('Donante actualizado.')
+    } else {
+      const nuevo = await crearDonante(datos)
+      setDonantes((anteriores) => [nuevo, ...anteriores])
+      avisar(`Se registró a ${nuevo.nombre}.`)
+    }
+    cerrarForm()
+  }
 
-  const filas = donantes.map((d) => ({
-    id: d.id,
-    celdas: [
-      d.nombre,
-      d.tipo,
-      d.correo,
-      d.telefono || '—',
-      d.ciudad || '—',
-      //'—', // Acciones: lo haremos más adelante
-    <button key="editar" type="button" className="boton-secundario" onClick={() => abrirEditar(d)}>
-      Editar
-    </button>,
-    <span key="acc" className="acciones">
-  <Link to={`/admin/donantes/${d.id}`} className="boton-secundario">Ver expediente</Link>
-  <button type="button" className="boton-secundario" onClick={() => abrirEditar(d)}>Editar</button>
-</span>,
-    ],
-  }))
-  
-
+  const filas = donantes
+    .filter((d) => tipo === 'Todos' || d.tipo === tipo)
+    .map((d) => ({
+      id: d.id,
+      celdas: [
+        celda(`${d.nombre} ${d.correo}`, <Persona nombre={d.nombre} detalle={d.correo} />),
+        celda(d.tipo, <span className={`insignia sin-punto ${d.tipo === 'Empresa' ? 'info' : ''}`}>{d.tipo}</span>),
+        d.telefono || '—',
+        d.ciudad || '—',
+        d.donaciones,
+        <span className="acciones-fila">
+          <Link to={`/admin/donantes/${d.id}`} className="boton-secundario chico">
+            <Icono nombre="ver" />
+          </Link>
+          <button
+            type="button"
+            className="boton-icono"
+            title="Editar"
+            aria-label={`Editar a ${d.nombre}`}
+            onClick={() => abrirEditar(d)}
+          >
+            <Icono nombre="editar" />
+          </button>
+        </span>,
+      ],
+    }))
 
   return (
     <>
+      {error && (
+        <p className="alerta error" role="alert">
+          <Icono nombre="alerta" />
+          {error}
+        </p>
+      )}
       <TablaVacia
         titulo="Donantes"
-        columnas={['Nombre', 'Tipo', 'Correo', 'Teléfono', 'Ciudad', 'Acciones']}
+        descripcion="Personas y empresas que han donado o están registradas para hacerlo."
+        columnas={['Donante', 'Tipo', 'Teléfono', 'Ciudad', 'Donaciones', 'Acciones']}
+        columnasNumericas={[4]}
         mensajeVacio="Aún no hay donantes registrados."
+        iconoVacio="donantes"
         textoAgregar="Agregar donante"
         permiteDescargar
+        cargando={cargando}
         filas={filas}
         onAgregar={() => setMostrarForm(true)}
+        filtros={
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Filtrar por tipo de donante">
+            <option value="Todos">Todos los tipos</option>
+            <option value="Particular">Particulares</option>
+            <option value="Empresa">Empresas</option>
+          </select>
+        }
       />
 
       {mostrarForm && (
         <Modal titulo={editando ? 'Editar donante' : 'Agregar donante'} onCerrar={cerrarForm}>
-          <Formulario campos={campos} 
-          valoresIniciales={editando ? { ...editando,tipo_persona: editando.tipo_persona } : undefined}
-          onGuardar={guardar} onCancelar={cerrarForm} />
+          <Formulario
+            campos={campos}
+            valoresIniciales={editando ? { ...editando, tipo_persona: editando.tipo } : undefined}
+            onGuardar={guardar}
+            onCancelar={cerrarForm}
+          />
         </Modal>
       )}
     </>
