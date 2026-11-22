@@ -101,6 +101,10 @@ export default function Donar() {
       if (type === 'checkbox') return { ...previo, [name]: checked }
       const nuevo = { ...previo, [name]: limpiar(name, value, previo) }
       if (name === 'tipo_documento') nuevo.numero_documento = ''
+      if (name === 'tipo_persona') {
+        nuevo.tipo_documento = value === 'empresa' ? 'rtn' : 'identidad'
+        nuevo.numero_documento = ''
+      }
       return nuevo
     })
   }
@@ -224,13 +228,13 @@ export default function Donar() {
                   <input name="nombre" required maxLength={100} value={datos.nombre} onChange={cambiar} />
                 </Campo>
                 <Campo etiqueta={t('email')}>
-                  <input name="correo" type="email" required value={datos.correo} onChange={cambiar} />
+                  <input name="correo" type="email" required pattern="[^\s@]+@[^\s@]+\.[A-Za-z]{2,}" title="nombre@correo.com" value={datos.correo} onChange={cambiar} />
                 </Campo>
                 <Campo etiqueta={t('phone')}>
-                  <input name="telefono" type="tel" inputMode="numeric" maxLength={15} value={datos.telefono} onChange={cambiar} />
+                  <input name="telefono" type="tel" inputMode="numeric" maxLength={15} required={datos.solicita_recibo} value={datos.telefono} onChange={cambiar} />
                 </Campo>
                 <Campo etiqueta={t('city')}>
-                  <input name="ciudad" value={datos.ciudad} onChange={cambiar} />
+                  <input name="ciudad" required={datos.solicita_recibo} value={datos.ciudad} onChange={cambiar} />
                 </Campo>
 
                 <div className="donar-monto">
@@ -264,17 +268,23 @@ export default function Donar() {
                     <p className="donar-nota">{t('receiptHint')}</p>
                     <Campo etiqueta={t('documentType')}>
                       <select name="tipo_documento" value={datos.tipo_documento} onChange={cambiar}>
-                        <option value="identidad">{t('docId')}</option>
-                        <option value="rtn">{t('docTax')}</option>
-                        <option value="pasaporte">{t('docPassport')}</option>
-                        <option value="otro">{t('docOther')}</option>
+                        {datos.tipo_persona === 'empresa' ? (
+                          <option value="rtn">{t('docTax')}</option>
+                        ) : (
+                          <>
+                            <option value="identidad">{t('docId')}</option>
+                            <option value="rtn">{t('docTax')}</option>
+                            <option value="pasaporte">{t('docPassport')}</option>
+                            <option value="otro">{t('docOther')}</option>
+                          </>
+                        )}
                       </select>
                     </Campo>
                     <Campo etiqueta={t('documentNumber')}>
                       <input name="numero_documento" required value={datos.numero_documento} onChange={cambiar} />
                     </Campo>
                     <Campo etiqueta={t('address')}>
-                      <input name="direccion" value={datos.direccion} onChange={cambiar} />
+                      <input name="direccion" required value={datos.direccion} onChange={cambiar} />
                     </Campo>
                   </div>
                 )}

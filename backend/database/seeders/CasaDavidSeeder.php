@@ -14,6 +14,9 @@ class CasaDavidSeeder extends Seeder
         DB::table('fundacion')->insert([
             'nombre_legal' => 'Fundación Casa David Harms',
             'rtn' => '08019014628675',
+            'domicilio' => 'Barrio La Granja, Avenida San Jorge, Casa #2801',
+            'telefono' => '+504 2225-2059',
+            'correo' => 'info@casadavid.org',
             'created_at' => $ahora,
             'updated_at' => $ahora,
         ]);

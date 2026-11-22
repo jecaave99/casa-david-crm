@@ -5,6 +5,7 @@ import Icono from './Icono.jsx'
 import { useAvisos } from './avisos.js'
 import { obtenerCampanas, crearCampana, actualizarCampana } from './services/campanasService.js'
 import { formatoLempiras } from './utils/formato.js'
+import { descargarExcel } from './services/exportService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
@@ -65,6 +66,10 @@ export default function Campanas() {
           <p className="descripcion">Cada campaña identifica de qué enlace llegan las donaciones.</p>
         </div>
         <div className="acciones">
+          <button type="button" className="boton-secundario" onClick={() => descargarExcel('/admin/exportar/campanas', 'campanas.xlsx')}>
+            <Icono nombre="descargar" />
+            Descargar Excel
+          </button>
           <button type="button" className="boton" onClick={() => setMostrarForm(true)}>
             <Icono nombre="mas" />
             Agregar campaña

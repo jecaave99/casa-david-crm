@@ -7,6 +7,7 @@ import { Persona } from './Avatar.jsx'
 import { celda } from './utils/celdas.js'
 import { useAvisos } from './avisos.js'
 import { obtenerDonantes, crearDonante, actualizarDonante } from './services/donantesService.js'
+import { descargarExcel } from './services/exportService.js'
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre', requerido: true },
@@ -95,6 +96,7 @@ export default function Donantes() {
         iconoVacio="donantes"
         textoAgregar="Agregar donante"
         permiteDescargar
+        onDescargar={() => descargarExcel('/admin/exportar/donantes', 'donantes.xlsx')}
         cargando={cargando}
         filas={filas}
         onAgregar={() => setMostrarForm(true)}
