@@ -1,8 +1,6 @@
 <?php
 
 use Illuminate\Http\Request;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -20,11 +18,6 @@ Route::post(
     '/login',
     [\App\Http\Controllers\Api\AuthController::class, 'login']
 )->middleware('throttle:login');
-
-Route::post(
-    '/login',
-    [\App\Http\Controllers\Api\AuthController::class, 'login']
-)->middleware('throttle:5,1');
 
 Route::post(
     '/logout',
@@ -76,7 +69,7 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
 Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     Route::get(
         'donaciones/{donacion}/comprobante',
-        [\App\Http\Controllers\Api\DonacionController::class, 'comprobante'] // Ruta para obtener el comprobante de una donación  
+        [\App\Http\Controllers\Api\DonacionController::class, 'comprobante'] // Ruta para obtener el comprobante de una donación
     );
     Route::apiResource(
         'donaciones',
@@ -84,11 +77,10 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     )->parameters([
         'donaciones' => 'donacion'
     ]);
-
 });
 
-// Usuarios administradores del panel.
-Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
+// Usuarios administradores del panel: solo el rol admin.
+Route::prefix('admin')->middleware(['auth:sanctum', 'rol:admin'])->group(function () {
     Route::apiResource(
         'usuarios',
         \App\Http\Controllers\Api\UsuarioController::class
@@ -107,6 +99,11 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     Route::get(
         'exportar/donantes',
         [\App\Http\Controllers\Api\ExportController::class, 'donantes']
+    );
+
+    Route::get(
+        'exportar/campanas',
+        [\App\Http\Controllers\Api\ExportController::class, 'campanas']
     );
 });
 
@@ -157,11 +154,4 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
         'recibos/{id}/descargar',
         [\App\Http\Controllers\Api\ReciboController::class, 'descargar']
     );
-    // Rutas protegidas para cualquier usuario autenticado
-    Route::middleware('auth:sanctum')->group(function () {
-        // Módulo exclusivo para Administradores
-        Route::middleware('rol:admin')->prefix('admin')->group(function () {
-            Route::apiResource('usuarios', UsuarioController::class);
-        });
-    });
 });
