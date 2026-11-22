@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
-
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
 function Campo({ etiqueta, children }) {
   return (
     <label className="campo">
