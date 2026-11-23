@@ -3,68 +3,84 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Donacion;
 use App\Models\Recibo;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\ReciboPdfService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 class ReciboController extends Controller
 {
     /**
-     * Listar los recibos registrados.
+     * Listar los recibos emitidos y las donaciones pendientes de confirmar.
+     * Las pendientes todavía no tienen recibo: se muestran como "pendiente".
      */
     public function index(): JsonResponse
     {
-        $recibos = Recibo::query()
-            ->select([
+        $emitidos = Recibo::query()
+            ->get([
                 'id',
                 'donacion_id',
                 'numero',
                 'fecha_emision',
                 'donante_nombre',
-                'donante_correo',
                 'documento_tipo',
                 'documento_numero',
                 'monto',
                 'moneda',
-                'ruta_pdf',
             ])
-            ->orderByDesc('fecha_emision')
-            ->orderByDesc('id')
-            ->paginate(15);
+            ->map(fn (Recibo $r) => [
+                'id' => $r->id,
+                'donacion_id' => $r->donacion_id,
+                'numero' => $r->numero,
+                'fecha_emision' => $r->fecha_emision?->toDateString(),
+                'donante_nombre' => $r->donante_nombre,
+                'documento_tipo' => $r->documento_tipo,
+                'documento_numero' => $r->documento_numero,
+                'monto' => $r->monto,
+                'moneda' => $r->moneda,
+                'estado' => 'emitido',
+            ]);
 
-        return response()->json($recibos);
+        $etiquetas = [
+            'rtn' => 'RTN',
+            'identidad' => 'Identidad',
+            'pasaporte' => 'Pasaporte',
+            'otro' => 'Otro documento',
+        ];
+
+        $pendientes = Donacion::query()
+            ->with('donante:id,nombre,tipo_documento,numero_documento')
+            ->where('estado', 'pendiente')
+            ->get()
+            ->map(fn (Donacion $d) => [
+                'id' => null,
+                'donacion_id' => $d->id,
+                'numero' => null,
+                'fecha_emision' => $d->created_at?->toDateString(),
+                'donante_nombre' => $d->donante?->nombre,
+                'documento_tipo' => $etiquetas[$d->donante?->tipo_documento] ?? null,
+                'documento_numero' => $d->donante?->numero_documento,
+                'monto' => $d->monto,
+                'moneda' => $d->moneda,
+                'estado' => 'pendiente',
+            ]);
+
+        $todos = $emitidos
+            ->concat($pendientes)
+            ->sortBy([['fecha_emision', 'desc'], ['donacion_id', 'desc']])
+            ->values();
+
+        return response()->json(['data' => $todos]);
     }
 
     /**
-     * Generar el PDF y guardarlo en almacenamiento privado.
+     * Generar el PDF y guardarlo (se usa solo si hace falta rehacerlo).
      */
-    public function generar(int $id): JsonResponse
+    public function generar(int $id, ReciboPdfService $pdfService): JsonResponse
     {
-        $recibo = Recibo::findOrFail($id);
-
-        $pdf = Pdf::loadView('recibos.pdf', [
-            'recibo' => $recibo,
-        ])->setPaper('letter', 'portrait');
-
-        $ruta = 'recibos/' . $recibo->numero . '.pdf';
-
-        $guardado = Storage::disk('local')->put(
-            $ruta,
-            $pdf->output()
-        );
-
-        if (! $guardado) {
-            throw new RuntimeException(
-                'No fue posible guardar el PDF del recibo.'
-            );
-        }
-
-        $recibo->update([
-            'ruta_pdf' => $ruta,
-        ]);
+        $recibo = $pdfService->guardar(Recibo::findOrFail($id));
 
         return response()->json([
             'message' => 'PDF del recibo generado correctamente.',
@@ -74,21 +90,18 @@ class ReciboController extends Controller
 
     /**
      * Descargar el PDF de un recibo.
+     * Normalmente ya está guardado desde que se confirmó la donación.
+     * Si por alguna razón no existe (por ejemplo, recibos antiguos), se genera aquí.
      */
-    public function descargar(int $id): Response|JsonResponse
+    public function descargar(int $id, ReciboPdfService $pdfService): Response
     {
         $recibo = Recibo::findOrFail($id);
 
-        if (
-            ! $recibo->ruta_pdf ||
-            ! Storage::disk('local')->exists($recibo->ruta_pdf)
-        ) {
-            return response()->json([
-                'message' => 'El PDF de este recibo todavía no está disponible.',
-            ], 404);
+        if (! $recibo->ruta_pdf || ! Storage::exists($recibo->ruta_pdf)) {
+            $recibo = $pdfService->guardar($recibo);
         }
 
-        return Storage::disk('local')->download(
+        return Storage::download(
             $recibo->ruta_pdf,
             $recibo->numero . '.pdf',
             ['Content-Type' => 'application/pdf']
