@@ -5,6 +5,7 @@ import { obtenerCampanas } from './services/campanasService.js'
 import { Persona } from './Avatar.jsx'
 import Icono from './Icono.jsx'
 import EtiquetaEstado from './EtiquetaEstado.jsx'
+import { obtenerDonantes } from './services/donantesService.js'
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 const L = (n) => 'L ' + n.toLocaleString('es-HN', { maximumFractionDigits: 2 })
@@ -198,6 +199,7 @@ function Esqueleto() {
 export default function Resumen() {
   const [donaciones, setDonaciones] = useState(null)
   const [campanas, setCampanas] = useState([])
+  const [listaDonantes, setListaDonantes] = useState([])
   const [error, setError] = useState('')
   const [periodo, setPeriodo] = useState('30')
   const [intento, setIntento] = useState(0)
@@ -215,10 +217,15 @@ export default function Resumen() {
     obtenerCampanas()
       .then((datos) => activo && setCampanas(datos))
       .catch(() => {})
+    // Si los donantes fallan, el resto del resumen se muestra igual
+    obtenerDonantes()
+    .then((datos) => activo && setListaDonantes(datos))
+    .catch(() => {})
     return () => {
       activo = false
     }
   }, [intento])
+    
 
   if (error) {
     return (
@@ -266,6 +273,11 @@ export default function Resumen() {
   const donantes = new Set(confirmadas.map((d) => d.donanteId)).size
   const donantesPrevios = new Set(previas.map((d) => d.donanteId)).size
   const promedio = confirmadas.length ? total / confirmadas.length : 0
+
+  const nuevosDonantes = listaDonantes.filter((d) => d.registro && (!desde || d.registro >= desde)).length
+  const nuevosPrevios = listaDonantes.filter(
+  (d) => d.registro && previoDesde && d.registro >= previoDesde && d.registro <= previoHasta
+  ).length
 
   // Últimos 6 meses (el último es el mes en curso)
   const meses = [5, 4, 3, 2, 1, 0].map((atras) => {
@@ -344,6 +356,14 @@ export default function Resumen() {
             {!comparacion && 'Personas distintas que donaron'}
           </span>
         </div>
+        <div className="kpi">
+       <span className="kpi-etiqueta"><Icono nombre="donantes" />Donantes nuevos</span>
+       <strong className="kpi-valor">{nuevosDonantes}</strong>
+       <span className="kpi-nota">
+        <Cambio actual={nuevosDonantes} previo={nuevosPrevios} comparacion={comparacion} />
+        {!comparacion && 'Registrados en este período'}
+       </span>
+      </div>
         <div className="kpi">
           <span className="kpi-etiqueta"><Icono nombre="promedio" />Donación promedio</span>
           <strong className="kpi-valor">{confirmadas.length ? L(Math.round(promedio)) : '—'}</strong>

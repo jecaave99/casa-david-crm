@@ -420,7 +420,7 @@
 .panel-cabecera .enlace { font-size: 13px; white-space: nowrap; }
 .panel-vacio { margin: 0; padding: 14px; border: 1px dashed var(--control); border-radius: var(--radio-control); color: var(--sutil); font-size: 13px; text-align: center; }
 
-.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: var(--espacio); padding: 0; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin-bottom: var(--espacio); padding: 0; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
 .kpi { min-width: 0; padding: 18px 20px; border-left: 1px solid var(--regla); }
 .kpi:first-child { border-left: 0; }
 .kpi-etiqueta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tenue); }
