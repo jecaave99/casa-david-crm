@@ -1,5 +1,13 @@
 import { apiFetch } from './apiClient.js'
 
+function claveLocal(texto) { // Convierte una fecha de la API  a un formato YYYY-MM-DD para poder ordenar por fecha de registro
+  if (!texto) return ''
+  const f = new Date(texto)
+  return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
+}
+
+
+
 function deApi(d) {
   return {
     id: d.id,
@@ -9,6 +17,7 @@ function deApi(d) {
     telefono: d.telefono ?? '',
     ciudad: d.ciudad ?? '',
     donaciones: d.donaciones_count ?? 0,
+    registro: claveLocal(d.created_at), // para ordenar por fecha de registro
   }
 }
 
