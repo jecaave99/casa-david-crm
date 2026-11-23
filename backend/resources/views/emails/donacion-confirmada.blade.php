@@ -3,9 +3,9 @@
 @section('contenido')
     <p style="margin:0 0 16px 0;">Hola, {{ $recibo->donante_nombre }}:</p>
 
-    <h1 style="margin:0 0 16px 0; font-size:24px; line-height:1.3; color:#018fbd;">¡Bienvenido a Amigos de Casa David!</h1>
+    <h1 style="margin:0 0 16px 0; font-size:24px; line-height:1.3; color:#018fbd;">¡Tu donación fue confirmada!</h1>
 
-    <p style="margin:0 0 16px 0;">Gracias por decidir unirte. Tu compromiso nos ayuda a seguir brindando un lugar seguro donde descansar, alimentarse y sentirse acompañados a quienes viajan lejos de casa por atención médica.</p>
+    <p style="margin:0 0 16px 0;">Confirmamos que recibimos tu donación. Gracias por ser parte de Amigos de Casa David: tu compromiso nos ayuda a seguir brindando un lugar seguro donde descansar, alimentarse y sentirse acompañados a quienes viajan lejos de casa por atención médica.</p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
         <tr>
