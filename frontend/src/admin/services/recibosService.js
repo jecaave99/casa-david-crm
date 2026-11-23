@@ -6,7 +6,8 @@ export async function obtenerRecibos() {
 
   return respuesta.data.map((r) => ({
     id: r.id,
-    numero: r.numero,
+    donacionId: r.donacion_id,
+    numero: r.numero ?? '—',
     fecha: r.fecha_emision,
     donante: r.donante_nombre,
     documento: r.documento_numero
@@ -14,7 +15,7 @@ export async function obtenerRecibos() {
       : 'No proporcionado',
     monto: Number(r.monto),
     moneda: r.moneda,
-    pdfDisponible: Boolean(r.ruta_pdf),
+    pendiente: r.estado === 'pendiente',
   }))
 }
 

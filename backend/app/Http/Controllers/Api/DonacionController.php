@@ -159,6 +159,16 @@ class DonacionController extends Controller
                 // Crear el recibo o recuperar el existente.
                 $recibo = $reciboService->crear($donacion);
 
+                // Generar y guardar el PDF del recibo de una vez, para que
+                // en la tabla de recibos solo haya que descargarlo.
+                if (! $recibo->ruta_pdf) {
+                    try {
+                        app(\App\Services\ReciboPdfService::class)->guardar($recibo);
+                    } catch (\Throwable $e) {
+                        Log::warning('No se pudo guardar el PDF del recibo: ' . $e->getMessage());
+                    }
+                }
+
                 // Avisar al donante solo la primera vez que se confirma.
                 if (! $yaEstabaConfirmada && $recibo->donante_correo) {
                     try {

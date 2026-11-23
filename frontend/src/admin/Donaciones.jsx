@@ -121,18 +121,6 @@ export default function Donaciones() {
   function acciones(d) {
     return (
       <>
-        {d.tieneComprobante && (
-          <button
-            type="button"
-            className="boton-secundario chico"
-            onClick={() => {
-              setDetalleId(null)
-              setVerComprobante(d)
-            }}
-          >
-            Comprobante
-          </button>
-        )}
         {d.estado === 'Pendiente' && (
           <>
             <button type="button" className="boton chico" onClick={() => cambiarEstado(d, 'confirmada')}>
@@ -260,9 +248,28 @@ export default function Donaciones() {
             <div><dt>Método de pago</dt><dd>{detalle.metodo}</dd></div>
             <div><dt>Moneda</dt><dd>{detalle.moneda || '—'}</dd></div>
             <div><dt>Origen (utm_campaign)</dt><dd>{detalle.origen}</dd></div>
+            <div>
+              <dt>Comprobante</dt>
+              <dd>
+                {detalle.tieneComprobante ? (
+                  <button
+                    type="button"
+                    className="boton-secundario chico"
+                    onClick={() => {
+                      setDetalleId(null)
+                      setVerComprobante(detalle)
+                    }}
+                  >
+                    Ver comprobante
+                  </button>
+                ) : (
+                  '—'
+                )}
+              </dd>
+            </div>
           </dl>
           <div className="formulario-pie">
-            {detalle.estado !== 'Confirmada' || detalle.tieneComprobante ? (
+            {detalle.estado !== 'Confirmada' ? (
               acciones(detalle)
             ) : (
               <button type="button" className="boton-secundario" onClick={() => setDetalleId(null)}>
