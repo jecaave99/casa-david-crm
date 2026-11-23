@@ -39,3 +39,26 @@ export async function actualizarDonante(id, datos) {
   })
   return deApi(respuesta)
 }
+
+const ESTADOS = { pendiente: 'Pendiente', confirmada: 'Confirmada', rechazada: 'Rechazada' }// Traduce una donación de la API al formato que usa el panel
+
+export async function obtenerDonante(id) {
+  const d = await apiFetch(`/admin/donantes/${id}`)
+  return {
+    ...deApi(d),
+    ciudad: d.ciudad ?? '',
+    direccion: d.direccion ?? '',
+    tipoDocumento: d.tipo_documento ?? '',
+    numeroDocumento: d.numero_documento ?? '',
+    notas: d.notas ?? '',
+    registro: d.created_at?.slice(0, 10) ?? '',
+    historial: (d.donaciones ?? []).map((x) => ({
+      id: x.id,
+      monto: Number(x.monto),
+      estado: ESTADOS[x.estado] ?? x.estado,
+      fecha: x.created_at?.slice(0, 10) ?? '',
+      referencia: x.referencia ?? '',
+      tieneComprobante: Boolean(x.comprobante_ruta),
+    })),
+  }
+}

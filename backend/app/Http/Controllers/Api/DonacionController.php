@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage; // para descargar el comprobante
 
 class DonacionController extends Controller
 {
@@ -226,4 +227,14 @@ class DonacionController extends Controller
             'utm_campaign' => ['nullable', 'string', 'max:255'],
         ];
     }
+
+    // GET /api/admin/donaciones/{id}/comprobante
+    public function comprobante(Donacion $donacion)
+   {
+    if (! $donacion->comprobante_ruta || ! Storage::exists($donacion->comprobante_ruta)) {
+        return response()->json(['mensaje' => 'Esta donación no tiene comprobante.'], 404);
+    }
+
+    return Storage::response($donacion->comprobante_ruta);
+}
 }

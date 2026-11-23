@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
@@ -23,7 +24,7 @@ export default function Donantes() {
   const [error, setError] = useState('')
   const [tipo, setTipo] = useState('Todos')
   const [mostrarForm, setMostrarForm] = useState(false)
-  const [editando, setEditando] = useState(null) // donante que se está editando
+  const [editando, setEditando] = useState(null)
   const { avisar } = useAvisos()
 
   useEffect(() => {
@@ -73,9 +74,20 @@ export default function Donantes() {
         d.telefono || '—',
         d.ciudad || '—',
         d.donaciones,
-        <button type="button" className="boton-icono" title="Editar" aria-label={`Editar a ${d.nombre}`} onClick={() => abrirEditar(d)}>
-          <Icono nombre="editar" />
-        </button>,
+        <span className="acciones-fila">
+          <Link to={`/admin/donantes/${d.id}`} className="boton-secundario chico">
+            <Icono nombre="ver" />
+          </Link>
+          <button
+            type="button"
+            className="boton-icono"
+            title="Editar"
+            aria-label={`Editar a ${d.nombre}`}
+            onClick={() => abrirEditar(d)}
+          >
+            <Icono nombre="editar" />
+          </button>
+        </span>,
       ],
     }))
 

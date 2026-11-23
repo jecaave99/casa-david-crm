@@ -2,16 +2,22 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Modal from './Modal.jsx'
 import FormularioDonacion from './FormularioDonacion.jsx'
+import VisorComprobante from './VisorComprobante.jsx'
+import EtiquetaEstado from './EtiquetaEstado.jsx'
 import Icono from './Icono.jsx'
 import { Persona } from './Avatar.jsx'
 import { celda } from './utils/celdas.js'
 import { useAvisos } from './avisos.js'
-import { obtenerDonaciones, crearDonacion, obtenerMetodosPago } from './services/donacionesService.js'
+import {
+  obtenerDonaciones,
+  crearDonacion,
+  actualizarDonacion,
+  cambiarEstadoDonacion,
+  obtenerMetodosPago,
+} from './services/donacionesService.js'
 import { obtenerDonantes } from './services/donantesService.js'
 import { descargarExcel } from './services/exportService.js'
-import { cambiarEstadoDonacion, actualizarDonacion } from './services/donacionesService.js'
 import { formatoLempiras } from './utils/formato.js'
-import EtiquetaEstado from './EtiquetaEstado.jsx'
 
 const PESTANAS = [
   { valor: 'Todos', texto: 'Todas' },
@@ -29,7 +35,8 @@ export default function Donaciones() {
   const [estado, setEstado] = useState('Todos')
   const [campana, setCampana] = useState('Todas')
   const [mostrarForm, setMostrarForm] = useState(false)
-  const [editando, setEditando] = useState(null) // donación que se está editando
+  const [editando, setEditando] = useState(null)
+  const [verComprobante, setVerComprobante] = useState(null)
   const [detalleId, setDetalleId] = useState(null)
   const { avisar, confirmar } = useAvisos()
 
@@ -64,11 +71,13 @@ export default function Donaciones() {
     setMostrarForm(true)
   }
 
+  // Si falla, el error sube al formulario, que lo muestra
   async function guardar(datos) {
-    // Si falla, el error sube al formulario, que lo muestra
     if (editando) {
       const actualizada = await actualizarDonacion(editando.id, datos)
-      setDonaciones((anteriores) => anteriores.map((d) => (d.id === actualizada.id ? actualizada : d)))
+      setDonaciones((anteriores) =>
+        anteriores.map((d) => (d.id === actualizada.id ? actualizada : d))
+      )
       avisar('Donación actualizada.')
     } else {
       const nueva = await crearDonacion(datos)
@@ -78,7 +87,7 @@ export default function Donaciones() {
     cerrarForm()
   }
 
-  async function cambiarEstado(donacion, nuevoEstado) { // 'confirmada' o 'rechazada'
+  async function cambiarEstado(donacion, nuevoEstado) {
     const confirmando = nuevoEstado === 'confirmada'
     const aceptado = await confirmar({
       titulo: confirmando ? 'Confirmar donación' : 'Rechazar donación',
@@ -108,18 +117,43 @@ export default function Donaciones() {
   const donacionesFiltradas = deLaCampana.filter((d) => estado === 'Todos' || d.estado === estado)
   const detalle = donaciones.find((d) => d.id === detalleId)
 
-  function accionesPendiente(d) {
+  // Botones de una donación según su estado
+  function acciones(d) {
     return (
       <>
-        <button type="button" className="boton chico" onClick={() => cambiarEstado(d, 'confirmada')}>
-          Confirmar
-        </button>
-        <button type="button" className="boton-secundario chico" onClick={() => cambiarEstado(d, 'rechazada')}>
-          Rechazar
-        </button>
-        <button type="button" className="boton-icono" title="Editar" aria-label={`Editar la donación de ${d.donante}`} onClick={() => abrirEditar(d)}>
-          <Icono nombre="editar" />
-        </button>
+        {d.tieneComprobante && (
+          <button
+            type="button"
+            className="boton-secundario chico"
+            onClick={() => {
+              setDetalleId(null)
+              setVerComprobante(d)
+            }}
+          >
+            Comprobante
+          </button>
+        )}
+        {d.estado === 'Pendiente' && (
+          <>
+            <button type="button" className="boton chico" onClick={() => cambiarEstado(d, 'confirmada')}>
+              Confirmar
+            </button>
+            <button type="button" className="boton-secundario chico" onClick={() => cambiarEstado(d, 'rechazada')}>
+              Rechazar
+            </button>
+          </>
+        )}
+        {d.estado !== 'Confirmada' && (
+          <button
+            type="button"
+            className="boton-icono"
+            title="Editar"
+            aria-label={`Editar la donación de ${d.donante}`}
+            onClick={() => abrirEditar(d)}
+          >
+            <Icono nombre="editar" />
+          </button>
+        )}
       </>
     )
   }
@@ -133,8 +167,14 @@ export default function Donaciones() {
       celda(d.estado, <EtiquetaEstado estado={d.estado} />),
       d.fecha,
       <span className="acciones-fila">
-        {d.estado === 'Pendiente' && accionesPendiente(d)}
-        <button type="button" className="boton-icono" title="Ver detalle" aria-label={`Ver detalle de la donación de ${d.donante}`} onClick={() => setDetalleId(d.id)}>
+        {acciones(d)}
+        <button
+          type="button"
+          className="boton-icono"
+          title="Ver detalle"
+          aria-label={`Ver detalle de la donación de ${d.donante}`}
+          onClick={() => setDetalleId(d.id)}
+        >
           <Icono nombre="ver" />
         </button>
       </span>,
@@ -149,6 +189,7 @@ export default function Donaciones() {
           {error}
         </p>
       )}
+
       <TablaVacia
         titulo="Donaciones"
         descripcion="Confirma o rechaza cada donación después de revisar el pago."
@@ -166,7 +207,13 @@ export default function Donaciones() {
         pestanas={
           <div className="pestanas" role="tablist" aria-label="Filtrar por estado">
             {PESTANAS.map((p) => (
-              <button key={p.valor} type="button" role="tab" aria-selected={estado === p.valor} onClick={() => setEstado(p.valor)}>
+              <button
+                key={p.valor}
+                type="button"
+                role="tab"
+                aria-selected={estado === p.valor}
+                onClick={() => setEstado(p.valor)}
+              >
                 {p.texto}
                 <span className="cuenta">
                   {deLaCampana.filter((d) => p.valor === 'Todos' || d.estado === p.valor).length}
@@ -197,6 +244,10 @@ export default function Donaciones() {
         </Modal>
       )}
 
+      {verComprobante && (
+        <VisorComprobante donacion={verComprobante} onCerrar={() => setVerComprobante(null)} />
+      )}
+
       {detalle && (
         <Modal titulo="Detalle de la donación" onCerrar={() => setDetalleId(null)}>
           <div className="detalle-cabecera">
@@ -211,8 +262,12 @@ export default function Donaciones() {
             <div><dt>Origen (utm_campaign)</dt><dd>{detalle.origen}</dd></div>
           </dl>
           <div className="formulario-pie">
-            {detalle.estado === 'Pendiente' ? accionesPendiente(detalle) : (
-              <button type="button" className="boton-secundario" onClick={() => setDetalleId(null)}>Cerrar</button>
+            {detalle.estado !== 'Confirmada' || detalle.tieneComprobante ? (
+              acciones(detalle)
+            ) : (
+              <button type="button" className="boton-secundario" onClick={() => setDetalleId(null)}>
+                Cerrar
+              </button>
             )}
           </div>
         </Modal>

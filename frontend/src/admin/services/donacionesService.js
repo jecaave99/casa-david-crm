@@ -1,4 +1,4 @@
-import { apiFetch } from './apiClient.js'
+import { apiFetch , apiBlob} from './apiClient.js'
 
 const ESTADOS = {
   pendiente: 'Pendiente',
@@ -21,6 +21,7 @@ function deApi(d) {
     campana: d.utm_campaign ?? '', // para filtrar por campaña
     metodoPagoId: d.metodo_pago_id ?? null,
     referencia: d.referencia ?? '',
+    tieneComprobante: Boolean(d.comprobante_ruta) // para mostrar el botón de descargar comprobante 
   }
 }
 
@@ -55,4 +56,10 @@ export async function actualizarDonacion(id, datos) {
     body: datos,
   })
   return deApi(respuesta)
+}
+
+// Función para obtener el comprobante de una donación
+export async function obtenerComprobante(id) {
+  const blob = await apiBlob(`/admin/donaciones/${id}/comprobante`)
+  return { url: URL.createObjectURL(blob), tipo: blob.type }
 }
