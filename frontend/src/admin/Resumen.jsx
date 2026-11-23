@@ -272,9 +272,17 @@ export default function Resumen() {
   const totalPrevio = sumar(previas)
   const donantes = new Set(confirmadas.map((d) => d.donanteId)).size
   const donantesPrevios = new Set(previas.map((d) => d.donanteId)).size
+
+  const conteoPorDonante = {} // Conteo de donaciones por cada donante en el período
+  confirmadas.forEach((d) => {
+  conteoPorDonante[d.donanteId] = (conteoPorDonante[d.donanteId] || 0) + 1
+  })
+  const unaSolaVez = Object.values(conteoPorDonante).filter((n) => n === 1).length
+  const repetidos = Object.values(conteoPorDonante).filter((n) => n > 1).length
+
   const promedio = confirmadas.length ? total / confirmadas.length : 0
 
-  const nuevosDonantes = listaDonantes.filter((d) => d.registro && (!desde || d.registro >= desde)).length
+  const nuevosDonantes = listaDonantes.filter((d) => d.registro && (!desde || d.registro >= desde)).length //Donantes que se registraron en el período
   const nuevosPrevios = listaDonantes.filter(
   (d) => d.registro && previoDesde && d.registro >= previoDesde && d.registro <= previoHasta
   ).length
@@ -357,13 +365,18 @@ export default function Resumen() {
           </span>
         </div>
         <div className="kpi">
-       <span className="kpi-etiqueta"><Icono nombre="donantes" />Donantes nuevos</span>
+       <span className="kpi-etiqueta"><Icono nombre="donantes" />Donantes nuevos</span> 
        <strong className="kpi-valor">{nuevosDonantes}</strong>
        <span className="kpi-nota">
         <Cambio actual={nuevosDonantes} previo={nuevosPrevios} comparacion={comparacion} />
         {!comparacion && 'Registrados en este período'}
        </span>
       </div>
+      <div className="kpi">
+      <span className="kpi-etiqueta"><Icono nombre="donantes" />Una sola vez / Repiten</span>
+      <strong className="kpi-valor">{unaSolaVez} / {repetidos}</strong>
+     <span className="kpi-nota">Donantes en este período</span>
+     </div>
         <div className="kpi">
           <span className="kpi-etiqueta"><Icono nombre="promedio" />Donación promedio</span>
           <strong className="kpi-valor">{confirmadas.length ? L(Math.round(promedio)) : '—'}</strong>
