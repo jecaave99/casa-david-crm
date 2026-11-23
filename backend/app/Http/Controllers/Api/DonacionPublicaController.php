@@ -22,16 +22,17 @@ class DonacionPublicaController extends Controller
         $datos = $request->validate([
             'tipo_persona' => ['required', Rule::in(['particular', 'empresa'])],
             'nombre' => ['required', 'string', 'max:255'],
-            'correo' => ['required', 'email', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:20'],
-            'ciudad' => ['nullable', 'string', 'max:255'],
+            'correo' => ['required', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/', 'max:255'],
+            // Si pide recibo, todos los datos son obligatorios.
+            'telefono' => [Rule::requiredIf($pideRecibo), 'nullable', 'string', 'max:20'],
+            'ciudad' => [Rule::requiredIf($pideRecibo), 'nullable', 'string', 'max:255'],
             'idioma' => ['nullable', Rule::in(['en', 'es'])],
             'monto' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
             'metodo_pago_id' => ['required', 'integer', Rule::exists('metodos_pago', 'id')->where('activo', true)],
             'solicita_recibo' => ['nullable', Rule::in(['true', 'false', '1', '0'])],
             'tipo_documento' => [Rule::requiredIf($pideRecibo), 'nullable', Rule::in(['identidad', 'rtn', 'pasaporte', 'otro'])],
             'numero_documento' => [Rule::requiredIf($pideRecibo), 'nullable', 'string', 'max:20'],
-            'direccion' => ['nullable', 'string', 'max:255'],
+            'direccion' => [Rule::requiredIf($pideRecibo), 'nullable', 'string', 'max:255'],
             // El comprobante es obligatorio solo cuando se paga por transferencia.
             'comprobante' => [
                 Rule::requiredIf(fn () => MetodoPago::where('id', $request->input('metodo_pago_id'))

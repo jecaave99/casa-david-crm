@@ -25,3 +25,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/public/assets
+/public/logo.jpg
+/public/favicon.svg
+/public/icons.svg
+/resources/views/spa.html
+printf '\n# Archivos generados al compilar el frontend\n/public/assets\n/public/logo.jpg\n/public/favicon.svg\n/public/icons.svg\n/resources/views/spa.html\n' >> backend/.gitignore

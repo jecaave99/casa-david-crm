@@ -89,17 +89,6 @@
             font-size: 11px;
         }
 
-        .firma {
-            margin-top: 65px;
-            text-align: center;
-        }
-
-        .linea {
-            border-top: 1px solid #526579;
-            width: 55%;
-            margin: 0 auto 8px;
-        }
-
         .pie {
             margin-top: 35px;
             border-top: 1px solid #dce3ea;
@@ -210,16 +199,6 @@
             </tr>
         </table>
     @endif
-
-    <div class="firma">
-        <div class="linea"></div>
-
-        @if($recibo->firmante_nombre)
-            <strong>{{ $recibo->firmante_nombre }}</strong><br>
-        @endif
-
-        {{ $recibo->firmante_cargo ?? 'Representante de la fundación' }}
-    </div>
 
     <div class="pie">
         Documento generado electrónicamente por
