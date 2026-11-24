@@ -49,6 +49,8 @@ export default function Donar() {
   const [cuentaId, setCuentaId] = useState('')
   const [archivo, setArchivo] = useState(null)
   const [copiado, setCopiado] = useState(false)
+  const [abrioEnlace, setAbrioEnlace] = useState(false)
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false)
 
   useEffect(() => {
     fetch(`${API}/api/metodos-pago`, { headers: { Accept: 'application/json' } })
@@ -64,10 +66,11 @@ export default function Donar() {
   const transferencias = metodos.filter((m) => m.tipo === 'transferencia')
   const enlace = metodos.find((m) => m.tipo === 'link_pago')
   const cuenta = transferencias.find((m) => String(m.id) === cuentaId)
-  const puedeFinalizar =
+  const pagoListo =
     forma === 'link'
-      ? Boolean(enlace)
+      ? Boolean(enlace) && abrioEnlace
       : forma === 'transferencia' && Boolean(cuenta) && Boolean(archivo)
+  const puedeFinalizar = pagoListo && aceptaPrivacidad
 
   const limpiar = (nombre, valor, previo) => {
     const letras = /[^\p{L}\s.'-]/gu
@@ -390,9 +393,11 @@ export default function Donar() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="boton verde"
+                          onClick={() => setAbrioEnlace(true)}
                         >
                           {t('openPayment')}
                         </a>
+                        {!abrioEnlace && <p className="donar-nota">{t('openLinkFirst')}</p>}
                       </div>
                     )}
                   </>
@@ -402,13 +407,22 @@ export default function Donar() {
 
             {errorEnvio && <p className="alerta error" role="alert">{errorEnvio}</p>}
 
-            <p className="donar-nota">   
-              {t('privacyPrefix')}{' '}
-              <a href="/privacidad" target="_blank" rel="noopener noreferrer"> {/* Privacy Policy */}
-              {t('privacidad.titulo')}
-              </a>
-              </p>
-            
+            {paso === 2 && !cargando && !errorMetodos && (
+              <label className="campo campo-check donar-privacidad">
+                <input
+                  type="checkbox"
+                  checked={aceptaPrivacidad}
+                  onChange={(e) => setAceptaPrivacidad(e.target.checked)}
+                />
+                <span>
+                  {t('privacyAccept')}{' '}
+                  <a href="/privacidad" target="_blank" rel="noopener noreferrer">
+                    {t('privacidad.titulo')}
+                  </a>
+                </span>
+              </label>
+            )}
+
             <div className="donar-pie">
               {paso > 1 ? (
                 <button
