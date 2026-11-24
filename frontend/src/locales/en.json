@@ -52,5 +52,61 @@
   "finish": "Finish",
   "thanks": "Thank you!",
   "thanksText": "We received your information. We will confirm your donation soon.",
-  "visitSite": "Visit casadavid.org"
+  "visitSite": "Visit casadavid.org",
+
+  
+  "privacidad": { 
+  "titulo": "Privacy notice",
+  "actualizado": "Last updated: November 2026",
+  "volver": "Back to donate",
+  "secciones": [
+    {
+      "titulo": "Who we are",
+      "texto": "Fundación Casa David Harms (Casa David Honduras) is a non-profit organization that provides lodging and meals to relatives of patients at Hospital Mario Catarino Rivas. We are responsible for the data you share on this page."
+    },
+    {
+      "titulo": "What data we collect",
+      "texto": "When you make a donation we ask for:",
+      "lista": [
+        "Name, email address, phone number and city.",
+        "Whether you are an individual or a company.",
+        "The amount and payment method you choose.",
+        "If you request a receipt: document type and number (ID or RTN) and address.",
+        "Your transfer receipt, if you pay by bank transfer (image or PDF).",
+        "Information about the link you came from (campaign, source and medium), so we know which posts work."
+      ]
+    },
+    {
+      "titulo": "How we use your data",
+      "lista": [
+        "To record and confirm your donation.",
+        "To send you a thank-you email and, if requested, your receipt.",
+        "To keep the foundation's donation records and history.",
+        "To contact you about your donation.",
+        "To measure the results of our campaigns in general terms."
+      ]
+    },
+    {
+      "titulo": "Who we share it with",
+      "texto": "We do not sell or rent your data. Only authorized Casa David staff and the services that make donations possible, such as email delivery and system hosting, can access it. If you pay through the XpressPago link, that service processes the payment under its own terms. [CONFIRM providers]"
+    },
+    {
+      "titulo": "How we protect it",
+      "texto": "Receipts are stored in a private space that only authorized staff can view. Access to the admin panel requires a username and password. No system is completely infallible, but we take reasonable measures to protect your information."
+    },
+    {
+      "titulo": "How long we keep it",
+      "texto": "We keep your data for as long as it is needed to maintain donation records and meet accounting obligations. [CONFIRM period]"
+    },
+    {
+      "titulo": "Your rights",
+      "texto": "You can ask us to view, correct or delete your data by writing to info@casadavid.org. We will reply as soon as possible. We may need to keep records of donations already confirmed for accounting reasons."
+    },
+    {
+      "titulo": "Changes to this notice",
+      "texto": "If we update this notice, we will publish the new version on this page with its date."
+    }
+  ]
+}
+
 }

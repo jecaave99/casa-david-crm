@@ -52,5 +52,61 @@
   "finish": "Finalizar",
   "thanks": "¡Gracias!",
   "thanksText": "Recibimos tu información. Pronto confirmaremos tu donación.",
-  "visitSite": "Visitar casadavid.org"
-}
+  "visitSite": "Visitar casadavid.org",
+
+
+  
+   "privacidad": {
+  "titulo": "Aviso de privacidad",
+  "actualizado": "Última actualización: noviembre de 2026",
+  "volver": "Volver a donar",
+  "secciones": [
+    {
+      "titulo": "Quiénes somos",
+      "texto": "Fundación Casa David Harms (Casa David Honduras) es una organización sin fines de lucro que ofrece hospedaje y alimentación a familiares de pacientes del Hospital Mario Catarino Rivas. Somos responsables de los datos que nos compartes en esta página."
+    },
+    {
+      "titulo": "Qué datos recopilamos",
+      "texto": "Cuando haces una donación te pedimos:",
+      "lista": [
+        "Nombre, correo electrónico, teléfono y ciudad.",
+        "Si eres persona particular o empresa.",
+        "El monto y el método de pago que eliges.",
+        "Si solicitas recibo: tipo y número de documento (identidad o RTN) y dirección.",
+        "El comprobante de transferencia, si pagas por transferencia bancaria (imagen o PDF).",
+        "Datos del enlace por el que llegaste (campaña, fuente y medio), para saber qué publicaciones funcionan."
+      ]
+    },
+    {
+      "titulo": "Para qué usamos tus datos",
+      "lista": [
+        "Registrar y confirmar tu donación.",
+        "Enviarte un correo de agradecimiento y, si lo pediste, tu recibo.",
+        "Llevar el control y el historial de donaciones de la fundación.",
+        "Contactarte en relación con tu donación.",
+        "Medir resultados de nuestras campañas, de forma general."
+      ]
+    },
+    {
+      "titulo": "Con quién los compartimos",
+      "texto": "No vendemos ni alquilamos tus datos. Solo los ven las personas autorizadas de Casa David y los servicios que hacen posible la donación, como el envío de correos y el alojamiento del sistema. Si pagas con el link de XpressPago, el pago lo procesa ese servicio con sus propias condiciones. [CONFIRMAR proveedores]"
+    },
+    {
+      "titulo": "Cómo los protegemos",
+      "texto": "Los comprobantes se guardan en un espacio privado y solo el personal autorizado puede verlos. El acceso al panel de administración requiere usuario y contraseña. Ningún sistema es totalmente infalible, pero tomamos medidas razonables para cuidar tu información."
+    },
+    {
+      "titulo": "Cuánto tiempo los guardamos",
+      "texto": "Conservamos tus datos mientras sean necesarios para llevar el registro de donaciones y cumplir con obligaciones contables. [CONFIRMAR plazo]"
+    },
+    {
+      "titulo": "Tus derechos",
+      "texto": "Puedes pedirnos ver, corregir o eliminar tus datos escribiendo a info@casadavid.org. Responderemos lo antes posible. Es posible que debamos conservar los registros de donaciones ya confirmadas por razones contables."
+    },
+    {
+      "titulo": "Cambios a este aviso",
+      "texto": "Si actualizamos este aviso, publicaremos la nueva versión en esta página con su fecha."
+    }
+  ]
+ }
+  }
