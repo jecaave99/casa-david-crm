@@ -12,6 +12,7 @@ import Recibos from './admin/Recibos.jsx'
 import Usuarios from './admin/Usuarios.jsx'
 import Fundacion from './admin/Fundacion.jsx'
 import RutaProtegida from './admin/RutaProtegida.jsx'
+import Privacidad from './landing/Privacidad.jsx' // Importar el componente de privacidad
 
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/donar" replace />} />
       <Route path="/donar" element={<Donar />} />
+      <Route path="/privacidad" element={<Privacidad />} /> {/* Ruta para la página de privacidad */}
       <Route path="/admin/login" element={<Login />} />
 
       <Route element={<RutaProtegida />}>
