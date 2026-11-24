@@ -54,7 +54,7 @@
   "thanksText": "We received your information. We will confirm your donation soon.",
   "visitSite": "Visit casadavid.org",
 
-  
+  "privacyPrefix": "By continuing you accept our",
   "privacidad": { 
   "titulo": "Privacy notice",
   "actualizado": "Last updated: November 2026",
@@ -104,8 +104,7 @@
     },
     {
       "titulo": "Changes to this notice",
-      "texto": "If we update this notice, we will publish the new version on this page with its date.",
-      "privacyPrefix": "By continuing you accept our"
+      "texto": "If we update this notice, we will publish the new version on this page with its date."
     }
   ]
 }
