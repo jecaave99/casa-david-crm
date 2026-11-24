@@ -2,29 +2,66 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 export default function Privacidad() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const secciones = t('privacidad.secciones', { returnObjects: true })
 
-  return (
-    <main style={{ maxWidth: 760, margin: '0 auto', padding: '32px 20px' }}>
-      <Link to="/donar">{t('privacidad.volver')}</Link>
-      <h1 style={{ marginTop: 16 }}>{t('privacidad.titulo')}</h1>
-      <p><small>{t('privacidad.actualizado')}</small></p>
+  const cambiarIdioma = (idioma) => {
+    i18n.changeLanguage(idioma)
+    try {
+      localStorage.setItem('idioma', idioma)
+    } catch {
+      // sin almacenamiento disponible
+    }
+  }
 
-      {Array.isArray(secciones) &&
-        secciones.map((s) => (
-          <section key={s.titulo} style={{ marginTop: 24 }}>
-            <h2>{s.titulo}</h2>
-            {s.texto && <p>{s.texto}</p>}
-            {s.lista && (
-              <ul style={{ paddingLeft: 20 }}>
-                {s.lista.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
+  return (
+    <main className="donar">
+      <div className="donar-columna">
+        <div className="donar-idiomas">
+          <div className="segmentado" role="group" aria-label="Language / Idioma">
+            {['en', 'es'].map((idioma) => (
+              <button
+                key={idioma}
+                type="button"
+                onClick={() => cambiarIdioma(idioma)}
+                aria-pressed={i18n.language === idioma}
+              >
+                {idioma}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <a href="https://casadavid.org" className="donar-logo">
+          <img src="/logo.jpg" alt="Casa David Honduras" />
+        </a>
+
+        <article className="donar-tarjeta privacidad">
+          <h1>{t('privacidad.titulo')}</h1>
+
+          {Array.isArray(secciones) &&
+            secciones.map((s, i) => (
+              <section key={s.titulo} className="privacidad-seccion">
+                <h2>
+                  <span>{i + 1}</span>
+                  {s.titulo}
+                </h2>
+                {s.texto && <p>{s.texto}</p>}
+                {s.lista && (
+                  <ul>
+                    {s.lista.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+
+          <Link to="/donar" className="boton verde privacidad-volver">
+            {t('privacidad.volver')}
+          </Link>
+        </article>
+      </div>
     </main>
   )
 }
