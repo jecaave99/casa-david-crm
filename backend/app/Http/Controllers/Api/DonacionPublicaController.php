@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\DonacionRecibidaMail;
 use App\Models\Donacion;
 use App\Models\Donante;
 use App\Models\MetodoPago;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class DonacionPublicaController extends Controller
@@ -90,6 +93,14 @@ class DonacionPublicaController extends Controller
                 'utm_campaign' => $datos['utm_campaign'] ?? null,
             ]);
         });
+
+        // Primer correo: se manda en cada donación, sea un donante nuevo o uno que ya donó antes.
+        // Si falla el envío, la donación ya quedó registrada y solo se anota el error.
+        try {
+            Mail::to($donacion->donante->correo)->send(new DonacionRecibidaMail($donacion));
+        } catch (\Throwable $e) {
+            Log::warning('No se pudo enviar el correo de donación recibida: ' . $e->getMessage());
+        }
 
         return response()->json(['mensaje' => 'Donación registrada.', 'id' => $donacion->id], 201);
     }
