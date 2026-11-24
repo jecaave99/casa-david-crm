@@ -104,7 +104,8 @@
     },
     {
       "titulo": "Changes to this notice",
-      "texto": "If we update this notice, we will publish the new version on this page with its date."
+      "texto": "If we update this notice, we will publish the new version on this page with its date.",
+      "privacyPrefix": "By continuing you accept our"
     }
   ]
 }

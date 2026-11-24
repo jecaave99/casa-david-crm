@@ -402,6 +402,13 @@ export default function Donar() {
 
             {errorEnvio && <p className="alerta error" role="alert">{errorEnvio}</p>}
 
+            <p className="donar-nota">   
+              {t('privacyPrefix')}{' '}
+              <a href="/privacidad" target="_blank" rel="noopener noreferrer"> {/* Privacy Policy */}
+              {t('privacidad.titulo')}
+              </a>
+              </p>
+            
             <div className="donar-pie">
               {paso > 1 ? (
                 <button

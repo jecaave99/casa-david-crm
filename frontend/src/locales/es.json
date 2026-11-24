@@ -55,7 +55,7 @@
   "visitSite": "Visitar casadavid.org",
 
 
-  
+
    "privacidad": {
   "titulo": "Aviso de privacidad",
   "actualizado": "Última actualización: noviembre de 2026",
@@ -105,7 +105,8 @@
     },
     {
       "titulo": "Cambios a este aviso",
-      "texto": "Si actualizamos este aviso, publicaremos la nueva versión en esta página con su fecha."
+      "texto": "Si actualizamos este aviso, publicaremos la nueva versión en esta página con su fecha.",
+      "privacyPrefix": "Al continuar aceptas nuestro "
     }
   ]
  }
