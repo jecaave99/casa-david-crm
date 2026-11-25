@@ -1,8 +1,18 @@
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 export default function Privacidad() {
   const { t, i18n } = useTranslation()
+  const navegar = useNavigate()
+
+  const volver = () => {
+    if (window.opener){
+      window.close()
+    } else {
+      navegar('/donar')
+    }
+  }
+
   const secciones = t('privacidad.secciones', { returnObjects: true })
 
   const cambiarIdioma = (idioma) => {
@@ -57,9 +67,9 @@ export default function Privacidad() {
               </section>
             ))}
 
-          <Link to="/donar" className="boton verde privacidad-volver">
+          <button type = "button" onClick={volver} className="boton verde privacidad-volver">
             {t('privacidad.volver')}
-          </Link>
+          </button>
         </article>
       </div>
     </main>

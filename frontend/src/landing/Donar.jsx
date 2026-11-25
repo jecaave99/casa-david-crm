@@ -416,7 +416,14 @@ export default function Donar() {
                 />
                 <span>
                   {t('privacyAccept')}{' '}
-                  <a href="/privacidad" target="_blank" rel="noopener noreferrer">
+                                      <a
+                    href="/privacidad"
+                    target="_blank"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      window.open('/privacidad', '_blank')
+                    }}
+                  >
                     {t('privacidad.titulo')}
                   </a>
                 </span>

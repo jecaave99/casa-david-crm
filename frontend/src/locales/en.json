@@ -58,7 +58,8 @@
   "privacyAccept": "I have read and accept the",
     "privacidad": {
     "titulo": "Privacy notice",
-    "volver": "Back to donate",
+      "volver": "Back to donate",
+    
     "secciones": [
       {
         "titulo": "Who we are",
