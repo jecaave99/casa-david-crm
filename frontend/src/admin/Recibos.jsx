@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import TablaVacia from './TablaVacia.jsx'
 import Icono from './Icono.jsx'
 import EtiquetaEstado from './EtiquetaEstado.jsx'
+import VisorRecibo from './VisorRecibo.jsx'
 import { celda } from './utils/celdas.js'
 import { obtenerRecibos, descargarRecibo } from './services/recibosService.js'
 
@@ -9,6 +10,7 @@ export default function Recibos() {
   const [recibos, setRecibos] = useState([])
   const [cargando, setCargando] = useState(true)
   const [descargandoId, setDescargandoId] = useState(null)
+  const [verReciboAbierto, setVerReciboAbierto] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -59,15 +61,26 @@ export default function Recibos() {
         recibo.pendiente ? (
           <EtiquetaEstado estado="Pendiente" />
         ) : (
-          <button
-            type="button"
-            className="boton-secundario chico"
-            disabled={ocupado}
-            onClick={() => descargarPDF(recibo)}
-          >
-            {ocupado ? <span className="girador" aria-hidden="true" /> : <Icono nombre="descargar" tamano={14} />}
-            {ocupado ? 'Descargando...' : 'Descargar PDF'}
-          </button>
+          <span className="acciones-fila">
+            <button
+              type="button"
+              className="boton-icono"
+              title="Ver recibo"
+              aria-label={`Ver el recibo ${recibo.numero}`}
+              onClick={() => setVerReciboAbierto(recibo)}
+            >
+              <Icono nombre="ver" />
+            </button>
+            <button
+              type="button"
+              className="boton-secundario chico"
+              disabled={ocupado}
+              onClick={() => descargarPDF(recibo)}
+            >
+              {ocupado ? <span className="girador" aria-hidden="true" /> : <Icono nombre="descargar" tamano={14} />}
+              {ocupado ? 'Descargando...' : 'Descargar PDF'}
+            </button>
+          </span>
         ),
       ],
     }
@@ -100,6 +113,10 @@ export default function Recibos() {
         filas={filas}
         columnaFecha={1}
       />
+
+      {verReciboAbierto && (
+        <VisorRecibo recibo={verReciboAbierto} onCerrar={() => setVerReciboAbierto(null)} />
+      )}
     </>
   )
 }
