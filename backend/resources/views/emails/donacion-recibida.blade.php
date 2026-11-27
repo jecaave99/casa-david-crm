@@ -16,7 +16,11 @@
         </tr>
     </table>
 
-    <p style="margin:0 0 24px 0;">Cuando confirmemos tu donación te enviaremos otro correo con tu recibo.</p>
+    @if ($donacion->solicita_recibo)
+        <p style="margin:0 0 24px 0;">Cuando confirmemos tu donación te enviaremos otro correo con tu recibo.</p>
+    @else
+        <p style="margin:0 0 24px 0;">Cuando confirmemos tu donación te avisaremos con otro correo.</p>
+    @endif
 
     <p style="margin:0;">Con gratitud,<br><strong>Equipo Casa David</strong></p>
 @endsection
