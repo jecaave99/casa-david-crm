@@ -92,3 +92,4 @@
 .privacidad-seccion ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .privacidad-seccion p + ul { margin-top: 8px; }
 .privacidad-volver { display: inline-flex; align-items: center; justify-content: center; margin-top: 32px; text-decoration: none; }
+.donar-acciones { display: flex; flex-direction: column; align-items: center; gap: 12px; }
