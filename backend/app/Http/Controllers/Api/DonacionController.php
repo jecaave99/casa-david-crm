@@ -170,10 +170,11 @@ class DonacionController extends Controller
                 }
 
                 // Avisar al donante solo la primera vez que se confirma.
+                            // Avisar al donante solo la primera vez que se confirma.
                 if (! $yaEstabaConfirmada && $recibo->donante_correo) {
                     try {
                         Mail::to($recibo->donante_correo)
-                            ->send(new DonacionConfirmadaMail($recibo));
+                            ->send(new DonacionConfirmadaMail($recibo, (bool) $donacion->solicita_recibo));
                     } catch (\Throwable $e) {
                         Log::warning('No se pudo enviar el correo de confirmación: ' . $e->getMessage());
                     }

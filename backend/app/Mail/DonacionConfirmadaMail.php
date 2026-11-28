@@ -11,7 +11,8 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class DonacionConfirmadaMail extends Mailable
 {
-    public function __construct(public Recibo $recibo)
+    // $conRecibo guarda si el donante pidió recibo (por defecto sí).
+    public function __construct(public Recibo $recibo, public bool $conRecibo = true)
     {
     }
 
@@ -29,9 +30,14 @@ class DonacionConfirmadaMail extends Mailable
         );
     }
 
-    // Adjunta el recibo en PDF al correo.
+    // Adjunta el recibo en PDF solo si el donante lo pidió.
     public function attachments(): array
     {
+        // Sin recibo pedido, la lista de adjuntos va vacía.
+        if (! $this->conRecibo) {
+            return [];
+        }
+
         $pdf = Pdf::loadView('recibos.pdf', ['recibo' => $this->recibo])
             ->setPaper('letter', 'portrait');
 
