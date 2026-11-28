@@ -174,9 +174,18 @@ export default function Donar() {
           <span className="donar-logo"><img src="/logo.jpg" alt="Casa David Honduras" /></span>
           <h1>{t('thanks')}</h1>
           <p className="donar-subtitulo">{t('thanksText')}</p>
-          <a href="https://casadavid.org" className="boton verde">
-            {t('visitSite')}
-          </a>
+                    <div className="donar-acciones">
+            <a href="https://casadavid.org" className="boton verde">
+              {t('visitSite')}
+            </a>
+            <button
+              type="button"
+              className="boton-secundario"
+              onClick={() => window.location.reload()}
+            >
+              {t('donateAgain')}
+            </button>
+          </div>
         </div>
       </main>
     )
