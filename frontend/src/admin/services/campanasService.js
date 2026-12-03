@@ -32,3 +32,7 @@ export async function crearCampana(datos) {
 export async function actualizarCampana(id, datos) {
   await apiFetch(`/admin/campanas/${id}`, { method: 'PUT', body: datos })
 }
+
+export async function eliminarCampana(id){
+  await apiFetch(`/admin/campana/${id}`, {method: 'DELETE'})
+}

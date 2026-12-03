@@ -3,7 +3,7 @@ import Modal from './Modal.jsx'
 import Formulario from './Formulario.jsx'
 import Icono from './Icono.jsx'
 import { useAvisos } from './avisos.js'
-import { obtenerCampanas, crearCampana, actualizarCampana } from './services/campanasService.js'
+import { obtenerCampanas, crearCampana, actualizarCampana, eliminarCampana } from './services/campanasService.js'
 import { formatoLempiras } from './utils/formato.js'
 import { descargarExcel } from './services/exportService.js'
 
@@ -12,7 +12,7 @@ const campos = [
   { nombre: 'utm_source', etiqueta: 'Fuente (utm_source)', requerido: true },
   { nombre: 'utm_medium', etiqueta: 'Medio (utm_medium)', requerido: true },
   { nombre: 'utm_campaign', etiqueta: 'Código de Campaña (utm_campaign)', requerido: true },
- // { nombre: 'activa', etiqueta: 'Campaña activa', tipo: 'checkbox' },
+  { nombre: 'activa', etiqueta: 'Campaña activa', tipo: 'checkbox' },
 ]
 
 export default function Campanas() {
@@ -22,7 +22,7 @@ export default function Campanas() {
   const [busqueda, setBusqueda] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
   const [editando, setEditando] = useState(null) // campaña que se está editando
-  const { avisar } = useAvisos()
+  const { avisar, confirmar } = useAvisos()
 
   useEffect(() => {
     obtenerCampanas()
@@ -51,6 +51,44 @@ export default function Campanas() {
     setCampanas(await obtenerCampanas())
     avisar(editando ? 'Campaña actualizada.' : `Se creó la campaña ${datos.nombre}.`)
     cerrarForm()
+  }
+
+  // Pide confirmación y elimina. Si la campaña ya tiene donaciones, el backend
+  // responde con un mensaje pidiendo desactivarla, y aquí se muestra como aviso.
+  async function eliminar(c) {
+    const aceptado = await confirmar({
+      titulo: 'Eliminar campaña',
+      mensaje: `¿Eliminar "${c.nombre}"? Esta acción no se puede deshacer.`,
+      textoConfirmar: 'Eliminar',
+      peligro: true,
+    })
+    if (!aceptado) return
+    try {
+      await eliminarCampana(c.id)
+      setCampanas((anteriores) => anteriores.filter((x) => x.id !== c.id))
+      avisar('Campaña eliminada.')
+    } catch (e) {
+      avisar(e.message, 'error')
+    }
+  }
+
+  // Arma el enlace de donación con los tres datos de la campaña
+  function armarEnlace(c) {
+    const p = new URLSearchParams()
+    if (c.fuente) p.set('utm_source', c.fuente)
+    if (c.medio) p.set('utm_medium', c.medio)
+    p.set('utm_campaign', c.codigo)
+    return `https://donar.casadavid.org/donar?${p.toString()}`
+  }
+
+  // Copia el enlace al portapapeles
+  async function copiarEnlace(c) {
+    try {
+      await navigator.clipboard.writeText(armarEnlace(c))
+      avisar('Enlace copiado.')
+    } catch {
+      avisar('No se pudo copiar el enlace.', 'error')
+    }
   }
 
   const texto = busqueda.trim().toLowerCase()
@@ -137,6 +175,9 @@ export default function Campanas() {
                     <button type="button" className="boton-icono" title="Editar" aria-label={`Editar ${c.nombre}`} onClick={() => abrirEditar(c)}>
                       <Icono nombre="editar" />
                     </button>
+                    <button type="button" className="boton-icono peligro" title="Eliminar" aria-label={`Eliminar ${c.nombre}`} onClick={() => eliminar(c)}>
+                      <Icono nombre="eliminar" />
+                    </button>
                   </span>
                 </div>
                 <div className="campana-utm">
@@ -144,6 +185,9 @@ export default function Campanas() {
                   {c.medio && <span className="insignia sin-punto" title="Medio (utm_medium)">{c.medio}</span>}
                   {c.codigo && <span className="insignia sin-punto info" title="Código (utm_campaign)">{c.codigo}</span>}
                 </div>
+                <button type="button" className="boton-secundario" onClick={() => copiarEnlace(c)}>
+                  Copiar enlace
+                </button>
                 <dl className="campana-cifras">
                   <div>
                     <dt>Total recibido</dt>
@@ -186,6 +230,7 @@ export default function Campanas() {
                     utm_source: editando.fuente,
                     utm_medium: editando.medio,
                     utm_campaign: editando.codigo,
+                    activa: editando.activa,
                   }
                 : undefined
             }
